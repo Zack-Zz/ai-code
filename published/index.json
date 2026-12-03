@@ -35,6 +35,20 @@
       "source_revision": "9251a3587263e7cebdca53bdfb16b6694a3e97d1",
       "source_tree_hash": "844eeaa6f7aeddfc605277ad7611f46b3d66e2aeba610077e715d932daaf406c",
       "version": "1.0.9"
+    },
+    "codex-plugin-any": {
+      "git_revisions": {
+        "antigravity": "455b35796648c2968392af0f80ff25207dd3fd66"
+      },
+      "installers": {
+        "antigravity": "3468fb5275ebff680d1be578f947819d7842c905287dd6faffa600b977ff5374",
+        "claude": "974c569d33aa3a5f84f221da5ba7c75dccf83d9c5cad5f57672bbf8d70115fe3",
+        "zcode": "8b8e2ce8b7b6f0f8698fbff158186f200b1a87f689cd6f76436faec1bdc845bc"
+      },
+      "release_id": 467984459,
+      "source_revision": "5239610720d51b9521f3b6fb61ecd51080fdc9b6",
+      "source_tree_hash": "f1728634c43a4b4a427bf2ab8285586d3ba19655b13e73c5bfec07ffe44a34e9",
+      "version": "1.0.0"
     }
   },
   "retired": {

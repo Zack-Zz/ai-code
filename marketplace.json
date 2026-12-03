@@ -28,6 +28,18 @@
         "url": "https://github.com/Zack-Zz/ai-code/releases/download/codevow%2Fv1.0.9/codevow-1.0.9-zcode-plugin.zip"
       },
       "version": "1.0.9"
+    },
+    {
+      "description": "Coordinate local Codex tasks and review their results in a ZCode conversation.",
+      "name": "codex-plugin-any",
+      "source": {
+        "path": "codex-plugin-any",
+        "sha256": "8b8e2ce8b7b6f0f8698fbff158186f200b1a87f689cd6f76436faec1bdc845bc",
+        "source": "url",
+        "type": "zip",
+        "url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.0/codex-plugin-any-1.0.0-zcode-plugin.zip"
+      },
+      "version": "1.0.0"
     }
   ]
 }

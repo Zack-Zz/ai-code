@@ -25,6 +25,16 @@
         "url": "https://github.com/Zack-Zz/ai-code/releases/download/codevow%2Fv1.0.9/codevow-1.0.9-claude-plugin.zip"
       },
       "version": "1.0.9"
+    },
+    {
+      "description": "Coordinate local Codex tasks from Claude Code, review the evidence, and continue the same task.",
+      "name": "codex-plugin-any",
+      "source": {
+        "sha256": "974c569d33aa3a5f84f221da5ba7c75dccf83d9c5cad5f57672bbf8d70115fe3",
+        "source": "archive",
+        "url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.0/codex-plugin-any-1.0.0-claude-plugin.zip"
+      },
+      "version": "1.0.0"
     }
   ]
 }
