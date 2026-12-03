@@ -48,10 +48,12 @@ def main(argv=None):
     release_verify = release_commands.add_parser("verify")
     release_version = release_commands.add_parser("prepare-version", help="preview or apply local version and bilingual notes edits")
     release_version.add_argument("--plugin", required=True)
-    release_version.add_argument("--version", required=True)
+    release_version.add_argument("--version", help="explicit target version (default: this plugin's suggested version)")
     release_version.add_argument("--notes-file", required=True,
                                  help="UTF-8 Markdown body with ### English and ### 中文 sections")
     release_version.add_argument("--apply", action="store_true")
+    release_status = release_commands.add_parser("version-status", help="compare one plugin with its own release baseline")
+    release_status.add_argument("--plugin", required=True)
     release_acceptance = release_commands.add_parser("acceptance-export")
     release_acceptance.add_argument("--plugin", required=True)
     release_acceptance.add_argument("--replace", action="store_true")
@@ -81,7 +83,7 @@ def main(argv=None):
     distribution_check.add_argument("--expected-plan-hash")
     distribution_check.add_argument("--expected-market-commit")
     for command in (listing, validating, building, checking, syncing, market_check, market_initialize,
-                    release_check, release_prepare, release_verify, release_version, release_acceptance, distribution_plan, distribution_check):
+                    release_check, release_prepare, release_verify, release_version, release_status, release_acceptance, distribution_plan, distribution_check):
         command.add_argument("--root", default=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     try:
@@ -126,7 +128,10 @@ def main(argv=None):
         if args.command == "release":
             from .release import check_release, prepare_release, verify_release
             spec = select_plugins(specs, args.plugin)[0]
-            if args.release_command == "prepare-version":
+            if args.release_command == "version-status":
+                from .release.version_changes import version_status
+                result = version_status(args.root, spec)
+            elif args.release_command == "prepare-version":
                 from .release.preparation import prepare_version
                 result = prepare_version(args.root, spec, args.version, args.notes_file, apply=args.apply)
             elif args.release_command == "acceptance-export":

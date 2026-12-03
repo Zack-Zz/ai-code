@@ -11,12 +11,29 @@ covered by the [installation guide](installation.md); source development by the
 
 ## Plugin version increments
 
-These rules apply to every plugin in this repository:
+These rules apply independently to every plugin, including products registered
+from external repositories:
 
+- Select versions by `product_id`. A repository or shared marketplace has no
+  collective plugin version. Other products keep their own versions; all host
+  packages of one product share that product's version.
+- Compare the target product's release content with its latest public stable
+  Release before choosing a version. Release content includes allowlisted
+  resources, host adapters and generated contents, public product metadata, and
+  release readmes. Version-only edits, release notes written only to announce a
+  bump, and acceptance bookkeeping do not independently establish a content
+  change. Test/CI changes, maintenance documents outside those inputs and other
+  plugins do not establish a release-content change. A new repository HEAD or source provenance
+  hash alone does not establish one either.
+- If the same content is already public, keep the published version and do not
+  create a new Release. If only marketplace registration is missing, recover
+  with that unchanged Release and its original verified facts. Do not bump a
+  version to retry a build or market notification.
 - Start a new plugin at stable version `1.0.0`. Existing published `0.x` versions
   and historical records remain unchanged; continue their existing sequence
   unless the user explicitly specifies a target version or increment level.
-- By default, advance exactly one patch version: `X.Y.Z → X.Y.(Z+1)`.
+- When release content changes, advance exactly one patch version by default:
+  `X.Y.Z → X.Y.(Z+1)`.
   For example, `1.0.5 → 1.0.6` and `0.1.0 → 0.1.1`.
 - Use the plugin's latest published stable version as the baseline. Keep one
   candidate version for the same unreleased change; commits, reviews, fixes and
@@ -31,15 +48,32 @@ These rules apply to every plugin in this repository:
   same target version without specifying a sequence, increase `preview.N` by one.
   Published versions and their history remain immutable.
 
-This is the repository's version-selection convention. The local helper still
-requires an explicit `--version`; the AI resolves that value before calling it.
+Inspect the content status before preparing a version:
+
+```sh
+python3 tooling/plugin_tool.py release version-status --plugin ID
+```
+
+The read-only result reports `first_release`, `changed`, or `unchanged`, the
+baseline version/revision, current version and `suggested_version`. For an external
+product, run the updated ai-code tool with `--root /absolute/path/to/source`.
+Verify that the baseline matches remote facts. It can come from a canonical tag
+or market record; a tag reserved by an interrupted publication is not proof that
+a Release is public. For unchanged content with a missing/draft Release, reuse
+the reserved version to finish publication. For a public Release, recover missing
+registration or skip publication when market records already match. Incomplete
+local Git objects or unverified remote state are not proof of a first release.
+`prepare-version` uses `suggested_version` when `--version` is omitted; an explicit
+value is checked against the content rules. Preview selection remains explicit.
+Artifact builds continue to use the product's pinned
+toolchain; using an updated local version helper does not change that pin.
 
 ## Prepare a version with AI
 
 Ask, for example: “Help me prepare CodeVow 1.0.3: add local version preparation
 and simplify publishing.” Give the plugin and changes; a target version is
-optional and otherwise follows the patch rule above. The AI drafts the
-English and Chinese notes and prepares the source diff for review.
+optional and otherwise follows the content check and patch rule above. The AI
+drafts the English and Chinese notes and prepares the source diff for review.
 
 Use the repository skill
 [$ai-code-plugin-release](../.agents/skills/ai-code-plugin-release/SKILL.md)
@@ -70,7 +104,8 @@ python3 tooling/plugin_tool.py release prepare-version --plugin codevow --versio
 The default command writes nothing. `--apply` updates only the selected plugin's
 `product.json` version and the notes declared by `release.json`, inserting the
 version section while preserving history. Identical existing sections are
-idempotent; conflicting same-version notes and downgrades are rejected. If the
+idempotent. A Git checkout can revise the notes of its current untagged candidate
+while retaining frozen notes and other historical sections. If the
 new bytes invalidate old host evidence, the plan lists acceptance slots to reset
 and a recognized generated `release/acceptance-proof.json` to remove. Private
 materials and published records are preserved. All changes include old/new bytes
@@ -150,6 +185,13 @@ Publication uses `plugin-release`; marketplace deployment uses
 run pauses for their approval. A single workflow entry does not bypass those
 approvals. The internal marketplace flow generates its plan and carries the plan
 hash and main baseline into deployment; maintainers do not enter them manually.
+
+These are workflow declarations, not proof of live repository settings. Before
+an authorized run, inspect Actions enablement, branch/environment restrictions,
+required reviewers and the acting account's permission to dispatch and approve.
+An agent may prepare and dispatch within the user's authorization; a configured
+environment reviewer must approve the pending deployment through GitHub. Keep
+the run pending if that approval or permission is unavailable.
 
 ## Artifacts, marketplace records, and retries
 
@@ -268,9 +310,14 @@ on central **main**, with five string inputs:
 | `bundle_sha256` | SHA256 of the downloaded complete release bundle ZIP |
 
 Maintainers can use the same workflow and fields to repair a missed notification.
-The notifier needs a short-lived GitHub App token installed on the central
-repository with Actions write permission. Its credentials belong in the source
-repository's protected notification job. The source `GITHUB_TOKEN` alone does not
+The notifier needs a short-lived token from a GitHub App installed on the central
+repository with Actions write permission. The producer workflow uses
+`MARKETPLACE_APP_ID` as an Actions variable and `MARKETPLACE_APP_PRIVATE_KEY` as a
+secret available to its `plugin-release` notification job; the token is generated
+at runtime and scoped to central `ai-code`. Check the actual installation,
+permissions and variable/secret presence through authorized settings access;
+workflow YAML alone does not establish them. Do not print or request private
+keys or access tokens in chat. The source `GITHUB_TOKEN` alone does not
 authorize dispatch to another repository. Enabling Actions, installing the App,
 and configuring the `plugin-marketplace` environment are integration prerequisites;
 local tests do not establish those settings or trigger a publication.

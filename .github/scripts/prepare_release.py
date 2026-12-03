@@ -15,7 +15,8 @@ from plugin_tools import io
 from plugin_tools.registry import load_catalog, select_plugins
 from plugin_tools.release import check_release, prepare_release, verify_release
 from plugin_tools.release.source_git import validate_head_inputs
-from plugin_tools.versions import release_kind
+from plugin_tools.release.version_changes import plugin_change_status
+from plugin_tools.versions import release_kind, version_key
 from check_no_dist import check as check_no_dist
 
 
@@ -49,11 +50,12 @@ def _proof_presence(root, spec, capture, revision):
         raise ValueError("public proof inputs differ from frozen source; restore the input or prepare a new version")
 
 
-def freeze_current(root, plugin_id, expected_revision):
+def freeze_current(root, plugin_id, expected_revision, *, check_version_only=False):
     """Freeze a clean CI clone, deriving its tag and reusing an identical version.
 
-    Only local checkout/tag operations happen here. Remote writes belong to the
-    environment-protected publisher after the entire bundle has been verified.
+    Version-only checks do not change the checkout or tags. Otherwise only local
+    checkout/tag operations happen here. Remote writes belong to the protected
+    publisher after the entire bundle has been verified.
     """
     root = Path(root).resolve()
     revision = _git(root, "rev-parse", "--verify", "HEAD^{commit}")
@@ -81,10 +83,30 @@ def freeze_current(root, plugin_id, expected_revision):
             validate_head_inputs(root, spec, capture, tagged)
         except io.ToolError as exc:
             raise ValueError("existing version has different public bytes; prepare a new version") from exc
-        if tagged != revision:
+        if tagged != revision and not check_version_only:
             _git(root, "checkout", "--detach", tagged)
+        revision = tagged
     else:
-        _git(root, "tag", tag, revision)
+        status = plugin_change_status(root, spec)
+        if status is not None:
+            baseline_version = status["baseline_version"]
+            if spec.version == baseline_version:
+                if status.get("baseline_product_id", spec.product_id) != spec.product_id:
+                    raise ValueError(f"{spec.product_id}: renamed from {status['baseline_product_id']} "
+                                     f"at {baseline_version}; prepare a newer version")
+                raise ValueError(f"{spec.product_id}: known version {baseline_version} has no local canonical tag; "
+                                 "restore its original tag before retrying")
+            if version_key(spec.version) < version_key(baseline_version):
+                raise ValueError(f"{spec.product_id}: cannot freeze an older version than {baseline_version}")
+            if not status["changed"]:
+                raise ValueError(f"{spec.product_id}: plugin content is unchanged from {baseline_version}; "
+                                 "keep the existing version instead of preparing a new version")
+        if not check_version_only:
+            _git(root, "tag", tag, revision)
+    if check_version_only:
+        kind = release_kind(spec.version)
+        return {"ok": True, "kind": kind, "mode": "draft" if kind == "preview" else "stable",
+                "revision": revision, "version": spec.version, "tag": tag}
     return inspect_source(root, plugin_id, tag)[1]
 
 
@@ -139,23 +161,27 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--source-tag")
     source.add_argument("--from-main", action="store_true", help="freeze an isolated clean CI checkout automatically")
-    parser.add_argument("--revision", help="expected workflow dispatch commit (required with --from-main)")
+    source.add_argument("--check-version-only", action="store_true", help="check main version eligibility without checkout or tag writes")
+    parser.add_argument("--revision", help="expected workflow dispatch commit (required with --from-main or --check-version-only)")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--check-source-only", action="store_true")
     args = parser.parse_args()
     try:
-        if args.from_main:
+        if args.from_main or args.check_version_only:
             if not args.revision:
-                parser.error("--revision is required with --from-main")
-            frozen = freeze_current(args.root, args.plugin, args.revision)
+                parser.error("--revision is required with --from-main or --check-version-only")
+            frozen = freeze_current(args.root, args.plugin, args.revision,
+                                    check_version_only=args.check_version_only)
             args.source_tag = frozen["tag"]
-        if args.check_source_only:
+        if args.check_version_only:
+            result = frozen
+        elif args.check_source_only:
             result = inspect_source(args.root, args.plugin, args.source_tag)[1]
         else:
             if args.output is None:
                 parser.error("--output is required for preparation")
             result = prepare(args.root, args.plugin, args.source_tag, args.output)
-        if os.environ.get("GITHUB_OUTPUT"):
+        if not args.check_version_only and os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as output:
                 for key in ("kind", "mode", "revision", "tag", "version"):
                     output.write(f"{key}={result[key]}\n")

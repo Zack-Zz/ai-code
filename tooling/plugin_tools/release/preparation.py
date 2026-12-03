@@ -11,6 +11,7 @@ from ..markets import _existing, _write_market
 from ..registry import load_catalog
 from ..versions import release_kind, version_key
 from .acceptance import FIELDS, PROOF_PATH, PROOF_LIMIT
+from .version_changes import plugin_change_status, suggested_version
 
 DOCUMENT_LIMIT = 1024 * 1024
 
@@ -38,7 +39,7 @@ def _body(raw):
     return text
 
 
-def _notes(history, version, body):
+def _notes(history, version, body, *, editable_candidate=False):
     headings = list(re.finditer(r"^## ([0-9]+\.[0-9]+\.[0-9]+(?:-preview\.[0-9]+)?)(?=\s|$)[^\n]*\n?", history, re.M))
     existing = [match for match in headings if match[1] == version]
     if len(existing) > 1:
@@ -46,10 +47,12 @@ def _notes(history, version, body):
     if existing:
         match = existing[0]
         end = re.search(r"^##(?:\s|$)", history[match.end():], re.M)
-        section = history[match.end():match.end() + end.start() if end else len(history)]
-        if section.strip() != body.strip():
-            raise ConflictError(f"release notes already contain different content for {version}; choose a new version")
-        return history
+        section_end = match.end() + end.start() if end else len(history)
+        if history[match.end():section_end].strip() == body.strip():
+            return history
+        if editable_candidate:
+            return history[:match.end()] + "\n" + body + "\n" + history[section_end:]
+        raise ConflictError(f"release notes already contain different content for {version}; review the existing section")
     section = f"## {version}\n\n{body}\n"
     if headings:
         position = headings[0].start()
@@ -179,7 +182,7 @@ def prepare_version(root, spec, version, notes_file, *, apply=False):
     """Return a complete local plan, optionally applying only its listed byte changes."""
     if type(apply) is not bool:
         raise DataError("apply must be boolean")
-    if version_key(version) < version_key(spec.version):
+    if version is not None and version_key(version) < version_key(spec.version):
         raise DataError("version preparation cannot lower the current product version")
     root = Path(root).absolute()
     if root.is_symlink():
@@ -193,6 +196,15 @@ def prepare_version(root, spec, version, notes_file, *, apply=False):
         raise ConflictError("catalog or source input changed since plugin selection")
     if io.read_file(root, "catalog.json", limit=DOCUMENT_LIMIT) != catalog_raw:
         raise ConflictError("catalog changed during version preparation")
+    baseline = plugin_change_status(root, spec, target_version=version, allow_source_export=version is not None)
+    if version is None:
+        version = suggested_version(spec, baseline)
+    if baseline and not baseline["changed"]:
+        return {"ok": True, "status": "unchanged", "product_id": spec.product_id,
+                "old_version": spec.version, "version": baseline["baseline_version"],
+                "requested_version": version, "changes": [], **baseline}
+    if baseline and version_key(version) <= version_key(baseline["baseline_version"]):
+        raise ConflictError("changed plugin content needs a version newer than its release baseline")
     source = Path(notes_file).absolute()
     # Anchor to the filesystem root to inspect every source component without following links.
     body_raw = _read_body_file(source)
@@ -200,7 +212,11 @@ def prepare_version(root, spec, version, notes_file, *, apply=False):
     captured = dict(spec.inputs)
     config = _config(spec, captured)
     history = _text(captured[config["notes"]], config["notes"])
-    new_notes = _notes(history, version, body).encode("utf-8")
+    # Only the current, untagged candidate may revise its existing notes.
+    # Source exports without release history retain their conflict checks.
+    editable_candidate = (root / ".git").exists() and version == spec.version and (
+        baseline is None or version_key(version) > version_key(baseline["baseline_version"]))
+    new_notes = _notes(history, version, body, editable_candidate=editable_candidate).encode("utf-8")
     if len(new_notes) > DOCUMENT_LIMIT:
         raise DataError("prepared release notes exceed 1 MiB")
     product = captured["product.json"]

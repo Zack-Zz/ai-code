@@ -47,6 +47,11 @@ description: "在 ai-code 仓库新建或维护插件、准备版本与双语说
 
 ## 本地准备版本
 
+先运行 `python3 tooling/plugin_tool.py release version-status --plugin ID`，按产品独立核对发行基线。
+已公开且内容未变时保留版本。若正式市场同步中断，用原 Release 的版本恢复。
+仅有标签时核对 Release 是否已经公开；包外测试、CI、市场登记和其他插件的改动均不触发本插件升号。
+`prepare-version` 省略 `--version` 即使用 `suggested_version`，已有未发布候选时沿用它。
+
 遵循[插件版本升级规范](../../../docs/publishing.zh-CN.md#插件版本升级规范)：新插件的
 初始正式版本从 `1.0.0` 开始，不回写已有 `0.x` 发布历史。既有插件默认只在
 该插件最近已发布正式版的补丁位加 1，例如 `1.0.5 → 1.0.6`。ID/名称迁移延续

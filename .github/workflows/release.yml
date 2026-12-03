@@ -57,7 +57,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - name: Freeze committed main version before executing source tests
+      - name: Check plugin changes and freeze main version before source tests
         id: freeze
         env:
           PLUGIN_ID: ${{ inputs.plugin }}
