@@ -8,6 +8,7 @@ import base64
 import binascii
 import copy
 from datetime import datetime
+from pathlib import Path
 import re
 from urllib.parse import quote
 
@@ -40,6 +41,7 @@ LEGACY_PLAN_FIELDS = {"schema_version", "status", "channel", "branch", "marketpl
 RECORD_FIELDS = LEGACY_RECORD_FIELDS - {"codex_revision", "codex_files"} | {"git_installs", "release_published_at"}
 PLAN_FIELDS = LEGACY_PLAN_FIELDS - {"codex_files"} | {"git_install_files", "config"}
 RECEIPT_FIELDS = {"schema_version", "record", "base_commit", "config_hash", "plan_hash"}
+EXTERNAL_RECORD_FIELDS = RECORD_FIELDS | {"market_repository", "toolchain", "bundle_sha256"}
 HOST_FIELDS = {"asset", "package_content_hash", "entry"}
 ASSET_FIELDS = {"id", "name", "size", "browser_download_url", "sha256"}
 READINESS_FIELDS = {"publication_ready", "pending_acceptance", "accepted_hosts", "package_content_hashes", "limitations"}
@@ -84,12 +86,14 @@ def repository_url(value):
 def validate_config(config):
     version = config.get("schema_version") if isinstance(config, dict) else None
     fields = {"schema_version", "source_branch", "marketplace", "transports"}
-    if version in (3, 4):
+    if version in (3, 4, 5):
         fields.add("identity_replacements")
+    if version == 5:
+        fields.add("external_sources")
     _object(config, fields, "distribution config")
-    if type(version) is not int or version not in (2, 3, 4):
-        raise DataError("distribution config requires schema 2, 3 or 4")
-    if config["transports"] != {2: LEGACY_TRANSPORTS, 3: SCHEMA3_TRANSPORTS, 4: TRANSPORTS}[version]:
+    if type(version) is not int or version not in (2, 3, 4, 5):
+        raise DataError("distribution config requires schema 2, 3, 4 or 5")
+    if config["transports"] != {2: LEGACY_TRANSPORTS, 3: SCHEMA3_TRANSPORTS, 4: TRANSPORTS, 5: TRANSPORTS}[version]:
         raise DataError("unsupported distribution transports")
     if config["source_branch"] != "main" or config["marketplace"] != MARKETPLACE:
         raise DataError("distribution requires main and one latest-stable marketplace")
@@ -99,12 +103,33 @@ def validate_config(config):
         raise DataError("invalid identity replacements")
     if set(replacements) & set(replacements.values()) or len(set(replacements.values())) != len(replacements):
         raise DataError("identity replacements must be one-to-one without chains, cycles or identity overlap")
+    external = config.get("external_sources", {})
+    if not isinstance(external, dict):
+        raise DataError("external_sources must be an object")
+    for identity, entry in external.items():
+        if not isinstance(identity, str) or not ID_PATTERN.fullmatch(identity) or identity in replacements:
+            raise DataError("external identity is invalid or retired")
+        _object(entry, {"repository", "path", "hosts", "toolchain_revisions"}, "external source")
+        if _repository(entry["repository"]) != entry["repository"]:
+            raise DataError("external repository must be canonical")
+        if not re.fullmatch(r"plugins/[a-z0-9][a-z0-9-]{0,63}", io.relative_path(entry["path"])):
+            raise DataError("invalid external product path")
+        hosts, revisions = entry["hosts"], entry["toolchain_revisions"]
+        if not isinstance(hosts, list) or not hosts or any(not isinstance(host, str) for host in hosts) or len(set(hosts)) != len(hosts) or not set(hosts) <= set(TRANSPORTS):
+            raise DataError("invalid external hosts")
+        if not isinstance(revisions, list) or not revisions or any(not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision) for revision in revisions) or len(set(revisions)) != len(revisions):
+            raise DataError("invalid external trusted toolchain revisions")
     return config
 
 
 def load_config(root):
+    root = Path(root)
     config, _ = io.read_json(root, "distribution.json")
-    return validate_config(config)
+    validate_config(config)
+    local = {spec.product_id for spec in load_catalog(root)} if (root / "catalog.json").exists() else set()
+    if local & set(config.get("external_sources", {})):
+        raise DataError("external identity conflicts with local catalog")
+    return config
 
 
 def git_installs(record):
@@ -214,12 +239,12 @@ def _entry(record, host):
         icon = entry.pop("icon", None)
         revision = git_installs(record)[host]["revision"]
         if icon is not None:
-            entry["icon"] = record["repository"].replace("https://github.com/", "https://raw.githubusercontent.com/") + f"/{revision}/published/dsh/{record['product_id']}/{record['version']}/{icon}"
+            entry["icon"] = record.get("market_repository", record["repository"]).replace("https://github.com/", "https://raw.githubusercontent.com/") + f"/{revision}/published/dsh/{record['product_id']}/{record['version']}/{icon}"
         entry["versions"] = [{"version": record["version"], "publishTimestamp": _timestamp(record["release_published_at"]),
-            "engines": engines, "source": {"type": "git", "url": record["repository"], "commit": revision,
+            "engines": engines, "source": {"type": "git", "url": record.get("market_repository", record["repository"]), "commit": revision,
             "path": f"published/dsh/{record['product_id']}/{record['version']}"}}]
     elif host == "codex":
-        entry["source"] = {"source": "git-subdir", "url": record["repository"] + ".git",
+        entry["source"] = {"source": "git-subdir", "url": record.get("market_repository", record["repository"]) + ".git",
                            "path": f"./published/codex/{record['product_id']}/{record['version']}",
                            "sha": git_installs(record)[host]["revision"]}
     else:
@@ -248,9 +273,18 @@ def _markets(channel, records, pointers, *, legacy=False):
 
 
 def _record(record, channel, repository, *, staged=False):
-    _object(record, RECORD_FIELDS if isinstance(record, dict) and record.get("schema_version") in (3, 4) else LEGACY_RECORD_FIELDS, "distribution record")
-    if type(record["schema_version"]) is not int or record["schema_version"] not in (2, 3, 4):
+    _object(record, EXTERNAL_RECORD_FIELDS if isinstance(record, dict) and record.get("schema_version") == 5 else RECORD_FIELDS if isinstance(record, dict) and record.get("schema_version") in (3, 4) else LEGACY_RECORD_FIELDS, "distribution record")
+    if type(record["schema_version"]) is not int or record["schema_version"] not in (2, 3, 4, 5):
         raise DataError("distribution record requires schema 2, 3 or 4")
+    if record["schema_version"] == 5:
+        if _repository(record["market_repository"]) != repository:
+            raise DataError("record market repository differs")
+        repository = _repository(record["repository"])
+        _object(record["toolchain"], {"repository", "revision"}, "record toolchain")
+        if record["toolchain"]["repository"] != "Zack-Zz/ai-code":
+            raise DataError("invalid record toolchain repository")
+        _revision(record["toolchain"]["revision"], "record toolchain revision")
+        _hash(record["bundle_sha256"], "record bundle digest")
     if record["schema_version"] >= 3:
         _timestamp(record["release_published_at"])
     identity, version = record["product_id"], record["version"]
@@ -270,7 +304,7 @@ def _record(record, channel, repository, *, staged=False):
     hosts = record["hosts"]
     if not isinstance(hosts, dict) or not hosts or not set(hosts) <= set(HOSTS):
         raise DataError("record hosts must be a nonempty supported subset")
-    supported = {2: LEGACY_TRANSPORTS, 3: SCHEMA3_TRANSPORTS, 4: TRANSPORTS}[record["schema_version"]]
+    supported = {2: LEGACY_TRANSPORTS, 3: SCHEMA3_TRANSPORTS, 4: TRANSPORTS, 5: TRANSPORTS}[record["schema_version"]]
     if not set(hosts) <= set(supported):
         raise DataError("record hosts differ from its frozen schema")
     for field in ("pending_acceptance", "accepted_hosts"):
@@ -409,7 +443,7 @@ def _receipt(receipt, path, repository, files):
     _schema(receipt["schema_version"], "staged receipt")
     record = receipt["record"]
     _record(record, "stable", repository, staged=True)
-    if record["schema_version"] not in (3, 4) or any(item["revision"] is not None for item in git_installs(record).values()):
+    if record["schema_version"] not in (3, 4, 5) or any(item["revision"] is not None for item in git_installs(record).values()):
         raise DataError("staged receipt must not contain a self-referencing distribution revision")
     if path != _stage_path(record["product_id"], record["version"]):
         raise DataError("staged receipt identity/path differs")
@@ -488,7 +522,7 @@ def _existing(files, channel, repository, candidate=None, candidate_files=None):
         expected.update(install_files)
         expected[path] = io.dump_json(receipt)
         pending.update(install_files)
-        if candidate is not None and identity == candidate["product_id"]:
+        if candidate is not None and identity == candidate["product_id"] and (candidate.get("schema_version") != 5 or record["version"] == candidate["version"]):
             if record != _candidate_record(candidate) or install_files != candidate_files:
                 raise DataError("same-version staged Git bytes differ from verified bundle")
     if files != expected:
@@ -542,21 +576,33 @@ def check_plan(plan, expected_hash=None, expected_commit=None):
     repository = _repository(plan["repository"])
     record = plan["record"]
     _record(record, channel, repository, staged=True)
+    if record["schema_version"] == 5:
+        entry = config.get("external_sources", {}).get(record["product_id"])
+        if entry is None or entry["repository"] != record["repository"] or not set(record["hosts"]) <= set(entry["hosts"]) or record["toolchain"]["revision"] not in entry["toolchain_revisions"]:
+            raise DataError("external record differs from trusted source registration")
+    elif record["product_id"] in config.get("external_sources", {}):
+        raise DataError("registered external identity requires external record schema")
     if not set(record["hosts"]) <= set(config["transports"]):
         raise DataError("distribution config transports do not cover the planned hosts")
     for key in ("product_id", "version", "source_revision", "release_id"):
         if plan[key] != record[key]:
             raise DataError(f"plan {key} differs from its record")
-    if plan["release_tag"] != record["tag"] or plan["status"] not in {"plan_ready", "already_deployed"} or type(plan["bootstrap"]) is not bool:
+    if plan["release_tag"] != record["tag"] or plan["status"] not in {"plan_ready", "already_deployed", "superseded"} or type(plan["bootstrap"]) is not bool:
         raise DataError("plan release tag/status/bootstrap differs")
     existing, installs = _decode(plan["existing_files"]), _plan_git_files(plan)
     records, pointers, _ = _existing(existing, channel, repository, record, installs)
+    if record["schema_version"] == 5 and plan["status"] == "plan_ready":
+        if any(receipt["record"]["product_id"] == record["product_id"] and receipt["record"]["version"] != record["version"] for receipt in staged_receipts(existing).values()):
+            raise ConflictError("another version of this product has a pending staged distribution")
     _replacement_inventory(config, records)
     if record["product_id"] in retired_identities(existing):
         raise DataError("retired plugin identity cannot be published again")
     previous = pointers.get(record["product_id"], {}).get("version")
     if previous is not None and version_key(record["version"]) < version_key(previous):
-        raise DataError("channel version downgrade is rejected")
+        if plan["status"] != "superseded" or record["schema_version"] != 5:
+            raise DataError("channel version downgrade is rejected")
+    elif plan["status"] == "superseded":
+        raise DataError("superseded plan requires a higher current version")
     if plan["previous_version"] != previous or plan["bootstrap"] != (not pointers):
         raise DataError("plan history/bootstrap differs from validated channel")
     retired = retired_identities(existing)
@@ -578,10 +624,11 @@ def _source_entry(spec, host):
 
 
 def _new_plan(config, record, existing, base_commit, status="plan_ready"):
-    _, pointers, _ = _existing(existing, "stable", record["repository"])
+    market_repository = record.get("market_repository", record["repository"])
+    _, pointers, _ = _existing(existing, "stable", market_repository)
     plan = {"schema_version": 3, "status": status, "channel": "stable", "branch": "main",
             "marketplace_name": config["marketplace"]["name"], "base_commit": base_commit,
-            "repository": record["repository"], "product_id": record["product_id"], "version": record["version"],
+            "repository": market_repository, "product_id": record["product_id"], "version": record["version"],
             "source_revision": record["source_revision"], "release_id": record["release_id"], "release_tag": record["tag"],
             "bootstrap": not pointers, "previous_version": pointers.get(record["product_id"], {}).get("version"),
             "record": record, "config": copy.deepcopy(config), "config_hash": io.sha256(io.canonical_json(config)),
@@ -589,19 +636,22 @@ def _new_plan(config, record, existing, base_commit, status="plan_ready"):
     return plan
 
 
-def plan_distribution(root, spec, bundle, release_info, channel, market_files=None, base_commit="absent", *, control_root=None):
+def plan_distribution(root, spec, bundle, release_info, channel, market_files=None, base_commit="absent", *, control_root=None, toolchain_root=None):
     config = load_config(control_root or root)
     if channel != "stable" or release_kind(spec.version) != "stable":
         raise DataError("preview releases are Release-only and cannot update the default market")
     _revision(base_commit, "main base commit")
     channel_config = {"release_mode": "stable", "prerelease": False}
     repository = _repository(spec.manifest["repository"])
-    if any(_repository(item.manifest["repository"]) != repository for item in load_catalog(root)):
+    from .external import market_repository, binding, verify_bundle
+    market = market_repository(control_root or root)
+    lock = binding(config, spec, market)
+    if lock is None and any(_repository(item.manifest["repository"]) != repository for item in load_catalog(root)):
         raise DataError("all registered plugins must share this GitHub repository")
     if spec.product_id in retired_identities(market_files or {}):
-        _existing(market_files, channel, repository)
+        _existing(market_files, channel, market)
         raise DataError("retired plugin identity cannot be published again")
-    report = verify_release(root, spec, bundle, mode=channel_config["release_mode"], committed_acceptance=True)
+    report = verify_bundle(toolchain_root or control_root or root, lock, root, spec.product_id, bundle) if lock else verify_release(root, spec, bundle, mode=channel_config["release_mode"], committed_acceptance=True)
     if not report["ok"]:
         raise DataError("trusted release verification failed: " + "; ".join(report["blockers"]))
     canonical = f"{spec.product_id}/v{spec.version}"
@@ -635,6 +685,9 @@ def plan_distribution(root, spec, bundle, release_info, channel, market_files=No
               "tag": canonical, "release_id": release_info["id"], "release_url": release_info["html_url"],
               "mode": channel_config["release_mode"], "readiness": copy.deepcopy(manifest["readiness"]),
               "hosts": {}, "git_installs": {}, "release_published_at": release_info["published_at"]}
+    if lock:
+        record.update(schema_version=5, market_repository=market, toolchain=copy.deepcopy(lock),
+                      bundle_sha256=report["bundle_sha256"])
     git_files = {}
     for host in spec.hosts:
         from .archives import installer_name, read_installer
@@ -643,7 +696,7 @@ def plan_distribution(root, spec, bundle, release_info, channel, market_files=No
         installer = contents.get(f"installers/{name}")
         if asset is None or installer is None or asset["sha256"] != io.sha256(installer) or asset["size"] != len(installer):
             raise DataError(f"Release installer bytes/hash/size differ or missing: {host}")
-        entry = _source_entry(spec, host)
+        entry = report["native_entries"][host] if lock else _source_entry(spec, host)
         record["hosts"][host] = {"asset": copy.deepcopy(asset), "package_content_hash": manifest["readiness"]["package_content_hashes"][host], "entry": entry, "installer_format": "npm-tgz" if host == "dsh" else "zip"}
         if host in GIT_HOSTS:
             prefix = _git_prefix(host, spec.product_id, spec.version)
@@ -652,15 +705,16 @@ def plan_distribution(root, spec, bundle, release_info, channel, market_files=No
 
     existing = {} if market_files is None else dict(market_files)
     flat = {name: raw for group in git_files.values() for name, raw in group.items()}
-    records, pointers, _ = _existing(existing, channel, repository, record, flat)
+    records, pointers, _ = _existing(existing, channel, market, record, flat)
     _replacement_inventory(config, records, {item.product_id for item in load_catalog(control_root or root)})
     previous = pointers.get(spec.product_id, {}).get("version")
     if spec.product_id in retired_identities(existing):
         raise DataError("retired plugin identity cannot be published again")
-    if previous is not None and version_key(spec.version) < version_key(previous):
+    superseded = previous is not None and version_key(spec.version) < version_key(previous)
+    if superseded and lock is None:
         raise DataError("channel version downgrade is rejected")
     prior = records.get(_record_path(spec.product_id, spec.version))
-    status = "plan_ready"
+    status = "superseded" if superseded else "plan_ready"
     if prior is not None:
         comparable, candidate = _candidate_record(prior), _candidate_record(record)
         if prior["schema_version"] == 2:
@@ -685,7 +739,7 @@ def plan_distribution(root, spec, bundle, release_info, channel, market_files=No
 
 def stage_files(plan):
     check_plan(plan)
-    if plan["status"] == "already_deployed":
+    if plan["status"] in {"already_deployed", "superseded"}:
         return {}
     existing, installs = _decode(plan["existing_files"]), _plan_git_files(plan)
     if not installs:
@@ -722,7 +776,7 @@ def finalize_files(plan, distribution_revision=None):
     elif distribution_revision is not None:
         raise DataError("non-Git deployment requires null D")
     files, install_files = _decode(plan["existing_files"]), _plan_git_files(plan)
-    if plan["status"] == "already_deployed":
+    if plan["status"] in {"already_deployed", "superseded"}:
         return files
     records, pointers, _ = _existing(files, plan["channel"], plan["repository"], record, install_files)
     retired = retired_identities(files)

@@ -243,3 +243,83 @@ usable; a completed retirement is repaired with a higher version of the new ID.
 Real DSH Web-profile loading, explicit/automatic skill invocation, reference
 reading, Reviewer restrictions, long conversations and lifecycle still require
 separate evidence. See the [migration guide](migrations/2026-10-27-plugin-identities.md).
+
+## Register a release from an external repository
+
+The central market may register a product from a separately maintained public
+repository. `catalog.json` continues to list only local products. Distribution
+schema 5 binds each external product ID to its source repository, registered
+product path, allowed hosts, and trusted full ai-code toolchain revisions.
+The initial binding for `codex-plugin-any` is `Zack-Zz/codex-plugin-any`,
+`plugins/codex`, and Claude Code, ZCode, and Antigravity. Local, external, and
+retired identities must not conflict. The source product must include its
+`release/toolchain.lock.json` in common package resources. The lock has exactly
+`repository` (`Zack-Zz/ai-code`) and `revision` (an allowlisted full commit).
+
+The source repository publishes and reads back its stable Release first. It then
+dispatches [Register external plugin release](../.github/workflows/register-external-release.yml)
+on central **main**, with five string inputs:
+
+| Input | Required fact |
+|---|---|
+| `plugin`, `version` | Registered product ID and stable source version |
+| `release_id` | Public source Release ID |
+| `source_sha` | Full frozen source commit, reachable from source main |
+| `bundle_sha256` | SHA256 of the downloaded complete release bundle ZIP |
+
+Maintainers can use the same workflow and fields to repair a missed notification.
+The notifier needs a short-lived GitHub App token installed on the central
+repository with Actions write permission. Its credentials belong in the source
+repository's protected notification job. The source `GITHUB_TOKEN` alone does not
+authorize dispatch to another repository. Enabling Actions, installing the App,
+and configuring the `plugin-marketplace` environment are integration prerequisites;
+local tests do not establish those settings or trigger a publication.
+
+The read-only job resolves repository and product ownership from trusted central
+configuration. It downloads the public bundle and every standalone asset, checks
+the Release ID, tag, source commit and digest, and verifies the complete bundle
+and individual packages with the source's allowlisted frozen ai-code toolchain.
+External source files are data; market write steps run central control code.
+No notification URL, script, branch, or input can choose the market destination.
+Toolchain workers receive no GitHub write token.
+
+New records retain `repository` for source **S** and add `market_repository` for
+the central repository, plus the frozen `toolchain` and `bundle_sha256`. Market
+baseline **B**, installation commit **D**, and catalog commit **C** belong to the
+central repository. C is returned in the deployment result after final readback.
+Old same-repository records and schemas are read without rewriting their bytes.
+Source S is checked against source main; it is never compared as an ancestor of B
+in the unrelated central Git history.
+
+The plan binds the central base and its full hash. Deployment is protected by
+`plugin-marketplace` and shares a serialized `queue: max` concurrency group with
+local releases. It stages versioned installation bytes and a receipt at D,
+reads them back, then writes the records, pointers, and native listings at C.
+The previous usable listing remains in place until C succeeds. A retry after D
+replays the original base configuration and receipt, rechecks each pending
+Release in its own source repository, and creates a fresh reviewed plan from
+current main. A changed main base requires a new plan/run. A changed trusted
+configuration requires a new run from current main.
+
+Identical public facts return `already_deployed`; an older verified notification
+returns `superseded` without moving the latest pointer. Changed same-version
+Release IDs, source commits, installer bytes, toolchain locks, or bundle hashes
+are rejected. After an uncertain final readback, rerun the same notification:
+central rechecks the formal record, native listings, and pinned bytes before
+reporting success. Never move a tag, overwrite an asset, or force push to repair
+an immutable-version conflict.
+
+For offline checks, provide fetched source objects explicitly:
+
+```sh
+python3 tooling/plugin_tool.py marketplace check --root . --source-root https://github.com/Zack-Zz/codex-plugin-any=/path/to/codex-plugin-any
+```
+
+The source checkout needs the recorded tags/commits and `origin/main`; central
+needs its recorded B/D commits and all allowlisted ai-code toolchain objects.
+Missing objects report the required repository and SHA. CI obtains configured
+public source objects read-only through `register_external_release.py
+--check-market`. Before switching producer toolchains, add the new trusted full
+revision centrally and retain old revisions so historical releases remain
+verifiable. Release publication, central registration, native installation, and
+official directory inclusion remain separate acceptance results.

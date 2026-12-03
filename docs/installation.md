@@ -453,3 +453,15 @@ requires its own supported platform and authenticated target tools.
 - [CodeVow usage and configuration](../plugins/codevow/docs/usage.md)
 - [CodeStack conventions](../plugins/codestack/README.md)
 - [Agent Delegation source examples](../plugins/ai-agent-delegation/README.md)
+
+## Products maintained in external repositories
+
+A source repository's public Release and its central market registration are
+separate steps. After successful registration, Claude Code and ZCode expose the
+product through the same `ai-code` market already added by the user; add no second
+market for the external source repository. Antigravity uses the centrally pinned
+version directory and the source Release installer ZIP, as described above.
+Available product IDs and versions come from the generated current listings;
+a source Release alone does not mean a product is searchable yet. Official
+directory inclusion requires its own acceptance. See the
+[external registration guide](publishing.md#register-a-release-from-an-external-repository).

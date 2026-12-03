@@ -200,3 +200,63 @@ Git 安装使用 published/dsh/ID/VERSION 下的相同文件。公开 format-1 �
 
 DSH Web profile 的加载、显式/自动调用、引用读取、Reviewer 权限、长会话与
 生命周期须分别提供实测证据，见[迁移说明](migrations/2026-10-27-plugin-identities.zh-CN.md)。
+
+## 登记外部仓库的正式版本
+
+中央市场可登记独立公开仓库的产品。`catalog.json` 继续只登记本仓产品。
+分发配置 schema 5 将外部产品 ID 绑定到源仓、产品登记路径、允许宿主及可信
+ai-code 工具完整提交。首个登记为 `codex-plugin-any`，来源
+`Zack-Zz/codex-plugin-any`、路径 `plugins/codex`，允许 Claude Code、ZCode 和
+Antigravity。本地、外部与退役 ID 不能冲突。源产品的公共资源白名单必须包含
+`release/toolchain.lock.json`；该文件仅含 `repository`（`Zack-Zz/ai-code`）和
+`revision`（已登记的完整提交）。
+
+源仓先公开并回读 stable Release，再向中央 **main** 调度
+[Register external plugin release](../.github/workflows/register-external-release.yml)。
+入口只有五个字符串字段：
+
+| 字段 | 必须对应的公开事实 |
+|---|---|
+| `plugin`、`version` | 已登记产品 ID 与源仓正式版本 |
+| `release_id` | 源仓公开 Release ID |
+| `source_sha` | 源仓 main 可达的冻结完整提交 |
+| `bundle_sha256` | 实际下载的完整 release bundle ZIP 的 SHA256 |
+
+维护者可在同一入口提交相同字段，补登记遗漏的通知。源仓通知作业需要仅安装到
+目标中央仓、具有 Actions 写权限的 GitHub App 短期令牌，凭据放在受保护作业。
+源仓自身 `GITHUB_TOKEN` 不提供跨仓调度权限。启用 Actions、安装 App 和配置
+`plugin-marketplace` 保护环境属于首次联调前提；本地测试不会建立这些配置或发版。
+
+只读作业从可信中央配置解析来源，逐件下载 bundle 与独立附件，核对 Release ID、
+tag、源码提交和哈希，再使用源仓锁定且中央允许的 ai-code 工具重验完整 bundle
+和每端独立安装包。外部源码仅作输入；写市场使用中央控制程序，通知不能通过 URL、
+脚本、分支或字段指定写入目的地。工具子进程不接收 GitHub 写令牌。
+
+新记录的 `repository` 仍表示源仓 **S**，新增 `market_repository` 表示中央仓，
+并保存 `toolchain` 与 `bundle_sha256`。市场基准 **B**、安装字节提交 **D**、
+正式清单提交 **C** 均属于中央仓。C 在最终回读后由部署结果返回。旧同仓记录与
+schema 保持原字节读取，不迁移历史。S 只在源仓校验 main 可达性，不对两个独立
+Git 历史中的 S 和 B 做祖先比较。
+
+计划绑定中央基准与完整计划哈希。部署经过 `plugin-marketplace` 环境保护，
+与本仓发版共用 `queue: max` 串行并发组。先在 D 写入版本安装目录和暂存回执并
+回读，再在 C 写记录、指针和原生清单。C 成功前保留原有可用入口。D 后重试会
+按原 B 的配置重放回执，向每条回执所属源仓重验公开 Release，再基于当前 main
+生成新计划。市场基准变化需重新计划；可信配置变化需从当前 main 新建运行。
+
+公开事实完全一致时返回 `already_deployed`；已被更高版本取代的旧通知返回
+`superseded`，不倒退正式指针。同版本 Release ID、源码提交、安装字节、工具锁
+或 bundle 哈希变化均拒绝。C 后回读结果不明时，用相同通知重跑，核对正式记录、
+原生入口和固定字节后才报告完成。不得移动标签、覆盖附件或强推来绕过不可变冲突。
+
+离线检查需明确提供已取回的源仓对象：
+
+```sh
+python3 tooling/plugin_tool.py marketplace check --root . --source-root https://github.com/Zack-Zz/codex-plugin-any=/path/to/codex-plugin-any
+```
+
+源仓需包含记录中的 tag/提交和 `origin/main`；中央需包含 B/D 及所有允许工具
+版本的 Git 对象。缺失时报告所需源仓与 SHA。CI 通过
+`register_external_release.py --check-market` 只读取回配置来源。升级生产工具前，
+先在中央登记新完整提交并保留旧版本，让旧发行仍可复验。Release 公开、中央登记、
+原生安装和官方目录收录分别验收。

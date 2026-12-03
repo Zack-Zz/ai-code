@@ -130,3 +130,25 @@ class HostedWorkflowTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ExternalWorkflowTests(unittest.TestCase):
+    def test_external_dispatch_has_only_receipt_strings_and_a_protected_trusted_writer(self):
+        text = (ROOT / '.github/workflows/register-external-release.yml').read_text()
+        self.assertIn('workflow_dispatch:', text)
+        self.assertEqual(re.findall(r'^      ([a-z_0-9]+):$', text, re.M),
+                         ['plugin', 'version', 'release_id', 'source_sha', 'bundle_sha256'])
+        self.assertEqual(text.count('type: string'), 5)
+        self.assertIn("github.ref == 'refs/heads/main'", text)
+        self.assertIn('environment: plugin-marketplace', text)
+        self.assertIn('--expected-plan-hash "$REVIEWED_HASH"', text)
+        self.assertIn('--expected-market-commit "$REVIEWED_COMMIT"', text)
+        plan, deploy = text.split('  plan:', 1)[1].split('\n  deploy:', 1)
+        self.assertNotIn('contents: write', plan)
+        self.assertIn('contents: write', deploy)
+        for action in re.findall(r'uses:\s*(\S+)', text):
+            self.assertRegex(action, r'^[^@]+@[0-9a-f]{40}$')
+        for workflow in ('register-external-release.yml', 'marketplace.yml'):
+            content = (ROOT / '.github/workflows' / workflow).read_text()
+            self.assertIn('group: plugin-marketplace-${{ github.repository }}', content)
+            self.assertIn('queue: max', content)
+            self.assertIn('cancel-in-progress: false', content)

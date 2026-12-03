@@ -16,6 +16,7 @@ permissions:
 concurrency:
   group: plugin-marketplace-${{ github.repository }}
   cancel-in-progress: false
+  queue: max
 
 env:
   PYTHONDONTWRITEBYTECODE: '1'

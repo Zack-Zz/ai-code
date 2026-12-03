@@ -38,6 +38,7 @@ def main(argv=None):
     syncing = market_commands.add_parser("sync")
     syncing.add_argument("--output", required=True)
     market_check = market_commands.add_parser("check")
+    market_check.add_argument("--source-root", action="append", default=[], metavar="REPOSITORY=PATH")
     market_initialize = market_commands.add_parser("initialize")
     market_initialize.add_argument("--migrate", action="store_true")
     releases = commands.add_parser("release")
@@ -89,7 +90,14 @@ def main(argv=None):
             if args.market_command == "sync":
                 result = sync_markets(args.root, output=args.output)
             elif args.market_command == "check":
-                result = check_public_markets(args.root)
+                from .distribution import repository_url
+                sources = {}
+                for entry in args.source_root:
+                    repository, separator, path = entry.partition("=")
+                    if not separator or not path or repository_url(repository) in sources:
+                        raise DataError("source-root requires unique REPOSITORY=PATH mappings")
+                    sources[repository_url(repository)] = Path(path).resolve()
+                result = check_public_markets(args.root, source_roots=sources)
             else:
                 result = initialize_public_market(args.root, migrate=args.migrate)
         elif args.command != "distribution" or args.distribution_command == "plan":

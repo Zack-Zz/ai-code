@@ -71,7 +71,9 @@ jobs:
           PY
 
       - name: Verify native repository marketplace entry points
-        run: python3 tooling/plugin_tool.py marketplace check --root .
+        run: |
+          # marketplace check --root . with configured external Git objects.
+          python3 .github/scripts/register_external_release.py --root . --check-market
 
       - name: Lint
         run: npm run lint

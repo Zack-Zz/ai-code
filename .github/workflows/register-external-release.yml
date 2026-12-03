@@ -1,0 +1,143 @@
+name: Register external plugin release
+
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Registered external product ID
+        type: string
+        required: true
+      version:
+        description: Published stable version
+        type: string
+        required: true
+      release_id:
+        description: Source public Release ID
+        type: string
+        required: true
+      source_sha:
+        description: Frozen source commit (40 hexadecimal characters)
+        type: string
+        required: true
+      bundle_sha256:
+        description: Downloaded complete bundle SHA256
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# Shared with internal releases: serialized writes without cancelling queued work.
+concurrency:
+  group: plugin-marketplace-${{ github.repository }}
+  cancel-in-progress: false
+  queue: max
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  plan:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      status: ${{ steps.bindings.outputs.status }}
+      plan_hash: ${{ steps.bindings.outputs.plan_hash }}
+      base_commit: ${{ steps.bindings.outputs.base_commit }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - name: Verify registered source and plan read-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLUGIN_ID: ${{ inputs.plugin }}
+          VERSION: ${{ inputs.version }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+        run: |
+          git -C trusted fetch --no-tags origin main:refs/remotes/origin/main
+          python3 trusted/.github/scripts/register_external_release.py --root trusted --plugin "$PLUGIN_ID" --version "$VERSION" --release-id "$RELEASE_ID" --source-sha "$SOURCE_SHA" --bundle-sha256 "$BUNDLE_SHA256" --action plan --output "$RUNNER_TEMP/external-plan.json"
+      - name: Review immutable bindings
+        id: bindings
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          plan = json.loads((Path(os.environ['RUNNER_TEMP']) / 'external-plan.json').read_text())
+          if not re.fullmatch(r'[0-9a-f]{40}', plan['base_commit']) or not re.fullmatch(r'[0-9a-f]{64}', plan['plan_hash']):
+              raise SystemExit('valid reviewed market base and plan hash required')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              for field in ('status', 'plan_hash', 'base_commit'):
+                  out.write(f'{field}={plan[field]}\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('Verified external release registration plan. Host installation is unverified.\n\n')
+              for field in ('status', 'repository', 'product_id', 'version', 'release_id', 'source_revision', 'base_commit', 'plan_hash'):
+                  summary.write(f'- {field}: `{plan[field]}`\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: external-plan-${{ github.run_id }}
+          path: ${{ runner.temp }}/external-plan.json
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    if: ${{ needs.plan.outputs.status == 'plan_ready' && github.ref == 'refs/heads/main' }}
+    needs: plan
+    environment: plugin-marketplace
+    permissions:
+      contents: write
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - name: Reverify and apply reviewed plan using trusted control code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLUGIN_ID: ${{ inputs.plugin }}
+          VERSION: ${{ inputs.version }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+          REVIEWED_HASH: ${{ needs.plan.outputs.plan_hash }}
+          REVIEWED_COMMIT: ${{ needs.plan.outputs.base_commit }}
+        run: |
+          git -C trusted fetch --no-tags origin main:refs/remotes/origin/main
+          python3 trusted/.github/scripts/register_external_release.py --root trusted --plugin "$PLUGIN_ID" --version "$VERSION" --release-id "$RELEASE_ID" --source-sha "$SOURCE_SHA" --bundle-sha256 "$BUNDLE_SHA256" --action deploy --expected-plan-hash "$REVIEWED_HASH" --expected-market-commit "$REVIEWED_COMMIT" --output "$RUNNER_TEMP/external-result.json"
+      - name: Report registration result
+        if: ${{ always() }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          result = Path(os.environ['RUNNER_TEMP']) / 'external-result.json'
+          if result.is_file():
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+                  summary.write('```json\n' + result.read_text() + '\n```\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: external-result-${{ github.run_id }}
+          path: ${{ runner.temp }}/external-result.json
+          if-no-files-found: warn
+          retention-days: 30

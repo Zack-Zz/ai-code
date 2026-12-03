@@ -65,7 +65,7 @@ class GitHub:
         self._blob_bytes = {}
 
     def get(self, relative, missing=False):
-        headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'ai-code-marketplace'}
+        headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'ai-code-marketplace', 'X-GitHub-Api-Version': '2026-03-10'}
         token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
         if token:
             headers['Authorization'] = 'Bearer ' + token
@@ -295,7 +295,7 @@ def verify_pinned_trees(api, previous):
                 raise io.DataError('previous pinned Git commit differs from its recorded file closure')
 
 
-def verify_pending_releases(api, previous, root):
+def verify_pending_releases(api, previous, root, *, source_roots=None, source_api=None):
     """Re-read public identity and actual installers before accepting staged recovery."""
     from plugin_tools.distribution import staged_receipts
     if staged_receipts(previous):
@@ -303,11 +303,12 @@ def verify_pending_releases(api, previous, root):
         # Deployment checks out the frozen source tag, while the original plan
         # base may be a newer main commit. The workflow fetched origin/main and
         # already bound this release to it above; HEAD would reject valid retries.
-        verify_staged_sources(root, previous, tip='origin/main')
+        verify_staged_sources(root, previous, tip='origin/main', source_roots=source_roots)
     for receipt in staged_receipts(previous).values():
         record = receipt['record']
-        release = api.release(record['tag'])
-        if release.get('id') != record['release_id'] or release.get('published_at') != record['release_published_at'] or release.get('draft') is not False or release.get('prerelease') is not False or api.tag(record['tag']) != record['source_revision']:
+        client = (source_api or {}).get(record['repository'], api)
+        release = client.release(record['tag'])
+        if release.get('id') != record['release_id'] or release.get('published_at') != record['release_published_at'] or release.get('draft') is not False or release.get('prerelease') is not False or client.tag(record['tag']) != record['source_revision']:
             raise io.DataError('pending distribution differs from actual public Release/tag')
         assets = {item['name']: item for item in release['assets']}
         if len(assets) != len(release['assets']):
@@ -317,12 +318,12 @@ def verify_pending_releases(api, previous, root):
             asset = assets.get(recorded['name'])
             if asset is None or asset['id'] != recorded['id'] or asset['size'] != recorded['size']:
                 raise io.DataError('pending public installer identity/size differs')
-            raw = api.download(asset, record['tag'])
+            raw = client.download(asset, record['tag'])
             if io.sha256(raw) != recorded['sha256']:
                 raise io.DataError('pending public installer bytes differ')
 
 
-def verify_history(api, spec, bundle, root, previous, directory, channel):
+def verify_history(api, spec, bundle, root, previous, directory, channel, *, control_root=None, lock=None):
     """Bind the prior recorded version to its actual public bundle and Git content."""
     paths = [name for name in previous if name.startswith(f'published/releases/{spec.product_id}/')]
     if not paths:
@@ -351,13 +352,36 @@ def verify_history(api, spec, bundle, root, previous, directory, channel):
         raise io.DataError('previous bundle provenance differs from public record')
     if manifest['readiness']['package_content_hashes'] != record['readiness']['package_content_hashes']:
         raise io.DataError('previous bundle package hashes differ from public record')
+    if lock:
+        from plugin_tools.external import binding, verify_bundle
+        from plugin_tools.distribution import load_config
+        old_source = directory / 'previous-source'
+        clone = subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', 'clone', '--quiet', '--shared',
+            '--no-checkout', str(root), str(old_source)], capture_output=True, timeout=60)
+        if clone.returncode:
+            raise io.DataError('previous external source objects are unavailable')
+        checkout = subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', 'checkout', '--quiet',
+            '--detach', record['source_revision']], cwd=old_source, capture_output=True, timeout=60)
+        if checkout.returncode:
+            raise io.DataError('previous external frozen source is unavailable')
+        old_spec = select_plugins(load_catalog(old_source), spec.product_id)[0]
+        old_lock = binding(load_config(control_root), old_spec, record['market_repository'])
+        if old_lock != record['toolchain'] or io.sha256(raw) != record['bundle_sha256']:
+            raise io.DataError('previous external toolchain/bundle differs from recorded version')
+        report = verify_bundle(control_root, old_lock, old_source, spec.product_id, target)
+        if not report['ok']:
+            raise io.DataError('previous external bundle differs from frozen source and toolchain')
+        # The current bundle was independently verified with its own pinned tool.
+        # Older notifications may be superseded; they must not roll back pointers.
+        return
     report = verify_release(root, spec, bundle, previous=target / 'release.json', committed_acceptance=True)
     if not report['ok']:
         raise io.DataError('current version failed verified historical comparison')
 
 
 def deploy(root, plugin_id, source_tag, channel, api, *, action='plan',
-           expected_plan_hash=None, expected_market_commit=None, writer=None, control_root=None):
+           expected_plan_hash=None, expected_market_commit=None, writer=None, control_root=None,
+           market_api=None, source_roots=None, source_apis=None, notification=None):
     if action not in ('plan', 'deploy'):
         raise io.DataError('action must be plan or deploy')
     if action == 'deploy' and (not re.fullmatch(r'[0-9a-f]{64}', expected_plan_hash or '') or
@@ -369,6 +393,14 @@ def deploy(root, plugin_id, source_tag, channel, api, *, action='plan',
     if source_tag != f'{spec.product_id}/v{spec.version}':
         raise io.DataError('source tag differs from the selected plugin version')
     config = load_config(control_root or root)
+    from plugin_tools.external import market_repository, binding
+    market = market_repository(control_root or root)
+    lock = binding(config, spec, market)
+    if 'https://github.com/' + api.repository != spec.manifest['repository'].removesuffix('.git').rstrip('/'):
+        raise io.DataError('source API differs from the registered repository')
+    market_api = market_api or api
+    if 'https://github.com/' + market_api.repository != market:
+        raise io.DataError('market API differs from trusted market destination')
     if channel not in ('preview', 'stable'):
         raise io.DataError('unknown channel')
     source_sha = api.tag(source_tag)
@@ -380,6 +412,8 @@ def deploy(root, plugin_id, source_tag, channel, api, *, action='plan',
     if ancestry.returncode:
         raise io.DataError('source release must be reachable from trusted origin/main')
     release = api.release(source_tag)
+    if notification and (str(release.get('id')) != notification['release_id'] or source_sha != notification['source_sha']):
+        raise io.DataError('external notification Release ID/source SHA differs from public facts')
     if release.get('draft') is not False or release.get('tag_name') != source_tag:
         raise io.DataError('exact public Release is required')
     if release.get('prerelease') is True:
@@ -403,12 +437,17 @@ def deploy(root, plugin_id, source_tag, channel, api, *, action='plan',
     archive = required[0]
     if payload[required[1]] != f'{io.sha256(payload[archive])}  {archive}\n'.encode():
         raise io.DataError('complete bundle checksum differs from downloaded bytes')
+    if notification and io.sha256(payload[archive]) != notification['bundle_sha256']:
+        raise io.DataError('external notification bundle digest differs from public bytes')
     with tempfile.TemporaryDirectory(prefix='ai-market-bundle-') as temporary:
         bundle = Path(temporary) / 'bundle'
         extract_bundle(payload[archive], bundle)
-        report = verify_release(root, spec, bundle, committed_acceptance=True)
+        from plugin_tools.external import verify_bundle
+        report = verify_bundle(control_root or root, lock, root, plugin_id, bundle) if lock else verify_release(root, spec, bundle, committed_acceptance=True)
         if not report['ok']:
             raise io.DataError('public Release differs from trusted source: ' + '; '.join(report['blockers']))
+        if lock and report['bundle_sha256'] != io.sha256(payload[archive]):
+            raise io.DataError('public outer bundle bytes differ from the frozen toolchain')
         for name in ('release.json', 'release-notes.md', 'SHA256SUMS'):
             if payload[name] != io.read_file(bundle, name):
                 raise io.DataError('public standalone asset differs from complete bundle')
@@ -426,21 +465,29 @@ def deploy(root, plugin_id, source_tag, channel, api, *, action='plan',
             browser_download_url=f'https://github.com/{api.repository}/releases/download/{quote(source_tag, safe="")}/{quote(a["name"], safe="")}',
             sha256=io.sha256(payload[a['name']])) for a in assets if a['name'] in payload]
         branch = config['marketplace']['branch']
-        base, previous = api.market(branch)
+        base, previous = market_api.market(branch)
+        if lock:
+            from plugin_tools.markets import _git_read, verify_public_sources
+            base_config = io.parse_json(_git_read(control_root, 'show', base + ':distribution.json'), what='market base distribution config')
+            if base_config != config:
+                raise io.ConflictError('trusted source registration changed; start a new run from current main')
+            records = {name: io.parse_json(raw, what=name) for name, raw in previous.items() if name.startswith('published/releases/')}
+            verify_public_sources(control_root, records, previous, tip='origin/main', source_roots=source_roots)
         plan = plan_distribution(root, spec, bundle, info, channel, previous, base, control_root=control_root)
-        verify_pinned_trees(api, previous)
-        verify_pending_releases(api, previous, root)
-        verify_history(api, spec, bundle, root, previous, Path(temporary), channel)
+        verify_pinned_trees(market_api, previous)
+        verify_pending_releases(market_api, previous, control_root or root, source_roots=source_roots, source_api=source_apis)
+        verify_history(api, spec, bundle, root, previous, Path(temporary), channel, control_root=control_root, lock=lock)
         if action == 'plan':
             return plan
-        if plan['status'] == 'already_deployed':
+        if plan['status'] in {'already_deployed', 'superseded'}:
             check_plan(plan)
-            return {'ok': True, 'status': 'already_deployed', 'product_id': spec.product_id,
+            return {'ok': True, 'status': plan['status'], 'product_id': spec.product_id,
                 'version': spec.version, 'channel': channel, 'branch': branch,
+                'release_id': info['id'], 'repository': spec.manifest['repository'], 'market_repository': market, 'toolchain': lock,
                 'source_revision': source_sha, 'distribution_revision': next(iter(git_installs(plan['record']).values()), {}).get('revision'),
                 'market_commit': base, 'release_url': info['html_url'], 'plan_hash': plan['plan_hash']}
         check_plan(plan, expected_plan_hash, expected_market_commit)
-        writer = writer or GitWriter(api.repository)
+        writer = writer or GitWriter(market_api.repository)
         if api.tag(source_tag) != source_sha:
             raise io.ConflictError('source tag moved before deployment')
         staged = stage_files(plan)
@@ -448,7 +495,8 @@ def deploy(root, plugin_id, source_tag, channel, api, *, action='plan',
         current = base
         progress = {'ok': False, 'status': 'published_pending_marketplace',
             'product_id': spec.product_id, 'version': spec.version, 'channel': channel,
-            'branch': branch, 'source_revision': source_sha, 'release_url': info['html_url'],
+            'branch': branch, 'release_id': info['id'], 'repository': spec.manifest['repository'], 'market_repository': market, 'toolchain': lock,
+            'source_revision': source_sha, 'release_url': info['html_url'],
             'plan_hash': plan['plan_hash'], 'base_commit': base,
             'distribution_revision': distribution_sha, 'market_commit': None, 'phase': 'staging_distribution'}
         try:
@@ -456,7 +504,7 @@ def deploy(root, plugin_id, source_tag, channel, api, *, action='plan',
                 current = writer.publish(branch, base, {**previous, **staged}, f'Stage {spec.product_id} {spec.version}')
                 distribution_sha = current
                 progress.update(distribution_revision=current, phase='verifying_distribution')
-                staged_sha, actual = api.market(branch)
+                staged_sha, actual = market_api.market(branch)
                 if staged_sha != current or actual != {**previous, **staged}:
                     raise io.ConflictError('staged distribution differs from intended content')
             final = finalize_files(plan, distribution_sha)
@@ -467,13 +515,14 @@ def deploy(root, plugin_id, source_tag, channel, api, *, action='plan',
             catalog_sha = writer.publish(branch, current, final,
                 f'Deploy {spec.product_id} {spec.version} to {channel}', removals=removed_markets)
             progress.update(market_commit=catalog_sha, phase='verifying_catalog')
-            observed, actual = api.market(branch)
+            observed, actual = market_api.market(branch)
             if observed != catalog_sha or actual != final:
                 raise io.ConflictError('final market differs from intended deployment')
         except (io.ToolError, OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
             raise DeploymentFailure(exc, progress) from exc
         return {'ok': True, 'status': 'marketplace_deployed', 'product_id': spec.product_id,
                 'version': spec.version, 'channel': channel, 'branch': branch,
+                'release_id': info['id'], 'repository': spec.manifest['repository'], 'market_repository': market, 'toolchain': lock,
                 'source_revision': source_sha, 'distribution_revision': distribution_sha,
                 'market_commit': catalog_sha, 'release_url': release['html_url'], 'plan_hash': plan['plan_hash']}
 
@@ -496,9 +545,15 @@ def main():
         spec = select_plugins(load_catalog(args.root), args.plugin)[0]
         from plugin_tools.distribution import repository_url
         repository = urlsplit(repository_url(spec.manifest['repository'])).path.strip('/')
-        result = deploy(args.root, args.plugin, args.source_tag, args.channel, GitHub(repository),
-            action=args.action, expected_plan_hash=args.expected_plan_hash,
-            expected_market_commit=args.expected_market_commit, control_root=args.control_root)
+        from plugin_tools.external import source_checkouts
+        from plugin_tools.distribution import load_config
+        external = load_config(args.control_root or args.root).get('external_sources', {})
+        with source_checkouts(args.control_root or args.root, {entry['repository'] for entry in external.values()}) as sources:
+            clients = {repo: GitHub(repo.removeprefix('https://github.com/')) for repo in sources}
+            result = deploy(args.root, args.plugin, args.source_tag, args.channel, GitHub(repository),
+                action=args.action, expected_plan_hash=args.expected_plan_hash,
+                expected_market_commit=args.expected_market_commit, control_root=args.control_root,
+                source_roots=sources, source_apis=clients)
         code = 0
     except (io.ToolError, OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
         result = getattr(exc, 'result', {'ok': False,

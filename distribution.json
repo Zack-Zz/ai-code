@@ -1,7 +1,34 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "source_branch": "main",
-  "marketplace": {"branch": "main", "name": "ai-code", "version_policy": "latest-stable"},
-  "transports": {"claude": "archive", "codex": "git-subdir", "zcode": "url-zip", "dsh": "git-subdir", "antigravity": "git-subdir"},
-  "identity_replacements": {"ai-code-workflow": "codevow", "ai-code-stack-standards": "codestack"}
+  "marketplace": {
+    "branch": "main",
+    "name": "ai-code",
+    "version_policy": "latest-stable"
+  },
+  "transports": {
+    "claude": "archive",
+    "codex": "git-subdir",
+    "zcode": "url-zip",
+    "dsh": "git-subdir",
+    "antigravity": "git-subdir"
+  },
+  "identity_replacements": {
+    "ai-code-workflow": "codevow",
+    "ai-code-stack-standards": "codestack"
+  },
+  "external_sources": {
+    "codex-plugin-any": {
+      "repository": "https://github.com/Zack-Zz/codex-plugin-any",
+      "path": "plugins/codex",
+      "hosts": [
+        "claude",
+        "zcode",
+        "antigravity"
+      ],
+      "toolchain_revisions": [
+        "f9cd27be07a28e21c969625d9529c5e25202f23f"
+      ]
+    }
+  }
 }

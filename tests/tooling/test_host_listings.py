@@ -126,7 +126,13 @@ class HostListingTests(unittest.TestCase):
         self.assertEqual(zcode["icon"], listing["icon_url"])
 
     def test_previously_published_codevow_still_checks_from_its_frozen_source(self):
-        self.assertTrue(markets.check_public_markets(ROOT)["ok"])
+        files = markets.read_public_files(ROOT)
+        records = {path: io.parse_json(raw, what=path) for path, raw in files.items()
+                   if path.startswith("published/releases/codevow/")}
+        self.assertTrue(records, "CodeVow frozen release records must remain covered")
+        # This branding regression needs only CodeVow's local Git history. The CI
+        # market gate separately verifies all owners with external source objects.
+        markets.verify_public_sources(ROOT, records, files)
 
 
 class FrozenHostListingTests(public_fixtures.FrozenPublicSourceTests):

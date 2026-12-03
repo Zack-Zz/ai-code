@@ -322,14 +322,19 @@ def _source_snapshot(root, record, destination):
     return load_catalog(destination)[0]
 
 
-def verify_public_sources(root, records, files, *, staged=False, tip="HEAD"):
+def verify_public_sources(root, records, files, *, staged=False, tip="HEAD", source_roots=None):
     """Independently bind records to actual Git source and pinned installation bytes."""
     from .release.layout import package_outputs
     from .archives import installer_bytes
     from .distribution import git_installs, _git_prefix, _source_entry
     for record in records.values():
-        _git_read(root, "merge-base", "--is-ancestor", record["source_revision"], tip)
-        if _git_read(root, "rev-parse", record["tag"] + "^{commit}").decode().strip() != record["source_revision"]:
+        source_root = root
+        if record.get("schema_version") == 5:
+            source_root = (source_roots or {}).get(record["repository"])
+            if source_root is None:
+                raise DataError(f"missing external source objects: {record['repository']} at {record['source_revision']}; supply --source-root REPOSITORY=PATH")
+        _git_read(source_root, "merge-base", "--is-ancestor", record["source_revision"], "origin/main" if source_root != root else tip)
+        if _git_read(source_root, "rev-parse", record["tag"] + "^{commit}").decode().strip() != record["source_revision"]:
             raise DataError("published source tag moved")
         for host, install in git_installs(record).items():
             if install["revision"] is None:
@@ -351,7 +356,7 @@ def verify_public_sources(root, records, files, *, staged=False, tip="HEAD"):
                 raise DataError("pinned Git commit differs from its public record")
         with tempfile.TemporaryDirectory(prefix="ai-published-source-") as temporary:
             snapshot = Path(temporary)
-            spec = _source_snapshot(root, record, snapshot)
+            spec = _source_snapshot(source_root, record, snapshot)
             if spec.version != record["version"] or spec.source_tree_hash != record["source_tree_hash"] or set(spec.hosts) != set(record["hosts"]):
                 raise DataError("published identity/version/hosts/hash differs from frozen source")
             release_config, _ = io.read_json(spec.root, "release.json")
@@ -364,15 +369,24 @@ def verify_public_sources(root, records, files, *, staged=False, tip="HEAD"):
                         raise DataError(f"published accepted host lacks frozen evidence reference: {host}")
                 else:
                     io.relative_path(path, what=f"frozen {host} evidence path")
-            outputs = package_outputs(spec, {"source_revision": record["source_revision"], "working_tree_dirty": False})
+            entries = None
+            if record.get("schema_version") == 5:
+                from .external import binding, frozen_outputs
+                from .distribution import load_config
+                lock = binding(load_config(root), spec, record["market_repository"])
+                if lock != record["toolchain"]:
+                    raise DataError("frozen toolchain differs from published record")
+                outputs, entries, frozen_installers = frozen_outputs(root, lock, snapshot, spec.product_id, record["source_revision"])
+            else:
+                outputs = package_outputs(spec, {"source_revision": record["source_revision"], "working_tree_dirty": False})
             for host in spec.hosts:
-                entry = _source_entry(spec, host)
+                entry = entries[host] if entries is not None else _source_entry(spec, host)
                 artifact = io.parse_json(outputs[f"{host}/{spec.product_id}/artifact.json"], what="source artifact")
                 if entry != record["hosts"][host]["entry"] or artifact["content_hash"] != record["hosts"][host]["package_content_hash"]:
                     raise DataError("published metadata/package hash differs from frozen source")
                 base = f"{host}/{spec.product_id}/"
                 native_files = {name.removeprefix(base): raw for name, raw in outputs.items() if name.startswith(base)}
-                installer = installer_bytes(native_files, spec.product_id, host)
+                installer = frozen_installers[host] if entries is not None else installer_bytes(native_files, spec.product_id, host)
                 asset = record["hosts"][host]["asset"]
                 if asset["sha256"] != io.sha256(installer) or asset["size"] != len(installer):
                     raise DataError("published installer digest/size differs from frozen source")
@@ -401,14 +415,15 @@ def _public_files_at(root, revision):
     return result
 
 
-def verify_staged_sources(root, files, *, tip="HEAD"):
+def verify_staged_sources(root, files, *, tip="HEAD", source_roots=None):
     from .distribution import staged_receipts, _new_plan, _encode, _digest, _receipt, validate_config, check_plan, git_installs
     pending = []
     for path, receipt in staged_receipts(files).items():
-        record, installation = _receipt(receipt, path, receipt["record"]["repository"], files)
+        record, installation = _receipt(receipt, path, receipt["record"].get("market_repository", receipt["record"]["repository"]), files)
         base = receipt["base_commit"]
         _git_read(root, "merge-base", "--is-ancestor", base, tip)
-        _git_read(root, "merge-base", "--is-ancestor", record["source_revision"], base)
+        if record.get("schema_version") != 5:
+            _git_read(root, "merge-base", "--is-ancestor", record["source_revision"], base)
         config = validate_config(io.parse_json(_git_read(root, "show", base + ":distribution.json"), what="staged base config"))
         if io.sha256(io.canonical_json(config)) != receipt["config_hash"]:
             raise DataError("staged receipt config differs from original base")
@@ -419,12 +434,21 @@ def verify_staged_sources(root, files, *, tip="HEAD"):
         if plan["plan_hash"] != receipt["plan_hash"]:
             raise DataError("staged receipt differs from reviewed original plan")
         check_plan(plan)
-        verify_public_sources(root, {path: record}, files, staged=True, tip=tip)
+        if record.get("schema_version") == 5:
+            from .external import binding
+            source_root = (source_roots or {}).get(record["repository"])
+            if source_root is None:
+                raise DataError(f"missing external source objects: {record['repository']} at {record['source_revision']}")
+            with tempfile.TemporaryDirectory(prefix="ai-staged-source-") as temporary:
+                spec = _source_snapshot(source_root, record, Path(temporary))
+                if binding(config, spec, record["market_repository"]) != record["toolchain"]:
+                    raise DataError("staged original source ownership or toolchain differs")
+        verify_public_sources(root, {path: record}, files, staged=True, tip=tip, source_roots=source_roots)
         pending.append({"product_id": record["product_id"], "version": record["version"], "source_revision": record["source_revision"], "receipt": path})
     return pending
 
 
-def check_public_markets(root):
+def check_public_markets(root, *, source_roots=None):
     from .distribution import _existing as validate, bootstrap_files, load_config, repository_url
     root = Path(root).absolute()
     if _existing(root, INITIALIZE_PATH) is not None:
@@ -441,8 +465,8 @@ def check_public_markets(root):
     if not files:
         return {"ok": False, "check": True, "problems": ["public market has not been initialized"],
                 "files": sorted(bootstrap_files())}
-    verify_public_sources(root, records, files)
-    pending = verify_staged_sources(root, files)
+    verify_public_sources(root, records, files, source_roots=source_roots)
+    pending = verify_staged_sources(root, files, source_roots=source_roots)
     result = {"ok": True, "check": True, "files": sorted(files), "problems": [], "pending_distributions": pending}
     if pending:
         result["remote_release_verification"] = "not_performed"

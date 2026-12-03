@@ -92,6 +92,8 @@ class HostedMarketTests(unittest.TestCase):
         product["repository"] = "https://github.com/Example/ai-code"
         release_fixtures.write_json(self.case.plugin / "product.json", product)
         self.config = dict(distribution.load_config(Path(__file__).resolve().parents[2]), identity_replacements={})
+        self.config.pop("external_sources", None)
+        self.config["schema_version"] = 4
         (self.root / "distribution.json").write_bytes(io.dump_json(self.config))
         accept_fixture(self.root, "ai-one")
         self.git("init", "-q", "-b", "main")
@@ -134,6 +136,19 @@ class HostedMarketTests(unittest.TestCase):
         self.assertEqual(plan["marketplace_name"], "ai-code")
         self.assertTrue(plan["bootstrap"])
         self.assertEqual(json.loads(json.dumps(plan)), plan)
+
+    def test_distribution_cli_accepts_source_and_control_root_paths(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            release = Path(temporary) / "release.json"
+            output = Path(temporary) / "plan.json"
+            release.write_bytes(io.dump_json(self.release_info))
+            tool = Path(__file__).resolve().parents[2] / "tooling/plugin_tool.py"
+            run = subprocess.run([sys.executable, str(tool), "--root", str(self.root),
+                "distribution", "plan", "--control-root", str(self.root), "--plugin", "ai-one",
+                "--bundle", str(self.case.output), "--release-info", str(release), "--channel", "stable",
+                "--base-commit", "b" * 40, "--output", str(output)], text=True, capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
+            self.assertEqual(json.loads(output.read_text())["status"], "plan_ready")
 
     def test_final_markets_bind_transport_urls_installer_hashes_and_actual_D(self):
         plan = self.plan()

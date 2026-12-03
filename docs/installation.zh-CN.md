@@ -415,3 +415,12 @@ Claude Code、Codex 和 ZCode 从插件的公开
 - [CodeVow 使用和配置](../plugins/codevow/docs/usage.zh-CN.md)
 - [CodeStack 规范](../plugins/codestack/README.zh-CN.md)
 - [Agent Delegation 源码示例](../plugins/ai-agent-delegation/README.zh-CN.md)
+
+## 由外部仓库维护的产品
+
+源仓公开 Release 与中央市场登记是两个步骤。登记成功后，Claude Code 和
+ZCode 在用户已添加的同一个 `ai-code` 市场展示产品，无需另加源仓市场。
+Antigravity 使用中央固定版本目录或源仓 Release 的安装 ZIP，具体安装方式见
+上文。可搜索的产品 ID 与版本以生成的当前清单为准，源仓 Release 成功不代表
+市场已登记。官方目录收录另行验收。参见
+[外部登记指南](publishing.zh-CN.md#登记外部仓库的正式版本)。
