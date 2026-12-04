@@ -1,0 +1,125 @@
+{
+  "content_hash": "ffbb8f10e579b4af9872feee2efbf9ad5a21e1258ea96fd761351dee5f471589",
+  "files": [
+    [
+      "LICENSE",
+      "e591c02a0b2ea7717d99e15bd51ea05d879bbf5a4452d66d15b51a7107d3821a"
+    ],
+    [
+      "NOTICE",
+      "6728b3dff175efe673c1d6a402f5d9f548127a20960a6efdf9047dae1e36ecfb"
+    ],
+    [
+      "README.md",
+      "c1d0d11e61961102be992213c49414c3b6d7e8cb9aa9ce645f930f408ee75584"
+    ],
+    [
+      "README_CN.md",
+      "7d6d4a363960c9244abb258aad6406a5db7490ec8c3a252756b0116ada46c83a"
+    ],
+    [
+      "assets/codex-plugin-any.png",
+      "118f66edbe15ac131840f63f69845bb78c3f8b706d47bde8a2f45c1ec417b74a"
+    ],
+    [
+      "hooks.json",
+      "381df62c4c4364fcac96efac4583f9fb9854a7421388b3fc570ed84901b03c83"
+    ],
+    [
+      "plugin.json",
+      "ae1a16b0f00f7d07ca7e0864e02f93404ab97c69dc8a5e4363a9db75529fbfe2"
+    ],
+    [
+      "release/toolchain.lock.json",
+      "5aa53c82c69d2e067e40e9f7e2f300511742caac39016faa8530cde0ac747d43"
+    ],
+    [
+      "runtime/cli.mjs",
+      "229c2a7871a722d15b5244aa3f057950ce473866e3146dffb3cf8e2ede2f83d6"
+    ],
+    [
+      "runtime/codex/executor.mjs",
+      "ad8f4176d540438f2012500811a067335b997d9f4db1dbb77e03b1a83ddec3fd"
+    ],
+    [
+      "runtime/codex/isolation.mjs",
+      "77a6ce44f1e3bd03d522b422a3610d5aa6da9e03f008e2b59c8d7d4fd592deba"
+    ],
+    [
+      "runtime/host-context.mjs",
+      "fc0ee2c6d32d9a6ba3f6d406520106d52af73ed82dea4c1c5e90f67a2a3acd56"
+    ],
+    [
+      "runtime/host-hook.mjs",
+      "0b2e86a27a83b82b38f89d68b83f5aa74f3d68b746ae7299f909ebf9dfc37d1a"
+    ],
+    [
+      "runtime/jobs/alignment.mjs",
+      "0a4206b0bf691f39432c7eb712ee03b62e3f4c1c24159f683c30bb583015649f"
+    ],
+    [
+      "runtime/jobs/decision-inbox.mjs",
+      "28bea85995bce4cc07a26ab1289c67f2b8bbccc6e190513e49b5ff1513d4e19f"
+    ],
+    [
+      "runtime/jobs/engine.mjs",
+      "13f2bb9f442add6b0b4ec4aca98bee4668d64dc86062a8dc2112c377e806a731"
+    ],
+    [
+      "runtime/jobs/native-decision.mjs",
+      "145ee2e944bf193353377bd5757a6b52f804c0adf5e12a0f02acd2d566a2c1c9"
+    ],
+    [
+      "runtime/jobs/preferences.mjs",
+      "0dfe82dcdc72e88272d5b4c387e21f7ddd3255dffdb72aaee2f56a8088d8af78"
+    ],
+    [
+      "runtime/jobs/selection.mjs",
+      "65cf91ce2ece389a549e2956e4c998e1973b4c051785a16d012e9a954eb39528"
+    ],
+    [
+      "runtime/jobs/store.mjs",
+      "b637715eedd461b6d9a7464c8fe62e636b4a22f526a6167d74b8b571b047b9ba"
+    ],
+    [
+      "runtime/jobs/task-prompt.mjs",
+      "a739682a8aa19533fd48f277ad79359017dc00b9014655709efb7a87762eb706"
+    ],
+    [
+      "runtime/jobs/worker.mjs",
+      "5c28f3ecc27b145a573e51104b130bd47dce8e7b9d9b787b33cb9a6cb04d80a3"
+    ],
+    [
+      "runtime/workflow.mjs",
+      "d3cc3788f61803a8fbab89e346c1e37b05e923cd066580acdc08d28de79ea69b"
+    ],
+    [
+      "scripts/lib/app-server.mjs",
+      "fe71a0879f801c1eb47919deda342656fe36a9270e5356391bec5f45f9591f78"
+    ],
+    [
+      "scripts/lib/broker-endpoint.mjs",
+      "1b08324b6690241eb50411145d914aa4305e31265a82a7e065508933bc1eacb5"
+    ],
+    [
+      "scripts/lib/process.mjs",
+      "e09168dbd61dff5d5d70bcb2bc937835f719b5294869d55176ac9bcc96a4bc85"
+    ],
+    [
+      "skills/delegate-to-codex/SKILL.md",
+      "2fa5d70602e8ad7074b4613d254cb1f0b4e958de36438dcb8d075be02282ced6"
+    ],
+    [
+      "skills/delegate-to-codex/references/workflow.md",
+      "0a0c28bb63e708622a7533d28d778a10be7c3d6a38fd537c7b93c69ea75b7cbf"
+    ]
+  ],
+  "host": "antigravity",
+  "product_id": "codex-plugin-any",
+  "profiles": [],
+  "schema_version": 1,
+  "source_revision": "778b47a2f30469076535c8f0a62014c86ddb2e74",
+  "source_tree_hash": "4dc0aa0f516bff462a426c0c14a070acbe977647ee2dbf8bb214c2241ea52231",
+  "version": "1.0.5",
+  "working_tree_dirty": false
+}
