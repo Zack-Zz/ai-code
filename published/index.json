@@ -38,17 +38,17 @@
     },
     "codex-plugin-any": {
       "git_revisions": {
-        "antigravity": "455b35796648c2968392af0f80ff25207dd3fd66"
+        "antigravity": "b008b6a38dbcbee47ee58337205243ee9118539c"
       },
       "installers": {
-        "antigravity": "3468fb5275ebff680d1be578f947819d7842c905287dd6faffa600b977ff5374",
-        "claude": "974c569d33aa3a5f84f221da5ba7c75dccf83d9c5cad5f57672bbf8d70115fe3",
-        "zcode": "8b8e2ce8b7b6f0f8698fbff158186f200b1a87f689cd6f76436faec1bdc845bc"
+        "antigravity": "6e7e479e528c241db001d67be5e37f6e4f60457dcc3a12b448772386a6962215",
+        "claude": "bf6f149dd526686ec0e4581265d2ab3b42c262c5a24d31d0e897f4b63ba52f9b",
+        "zcode": "fb13c86c8068edd4b66ebcff6b574a9a55a14e500a2774db53bc71420f27d9c8"
       },
-      "release_id": 467984459,
-      "source_revision": "5239610720d51b9521f3b6fb61ecd51080fdc9b6",
-      "source_tree_hash": "f1728634c43a4b4a427bf2ab8285586d3ba19655b13e73c5bfec07ffe44a34e9",
-      "version": "1.0.0"
+      "release_id": 468679145,
+      "source_revision": "252488b6be7677a0c22f253fa2b1d78d396158b8",
+      "source_tree_hash": "2b9ecd7a2b12c55b83abdd06e7b29fba9e41f84ae388861e1c8d57583409dc02",
+      "version": "1.0.1"
     }
   },
   "retired": {
