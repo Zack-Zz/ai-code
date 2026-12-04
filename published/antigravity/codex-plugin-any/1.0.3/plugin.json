@@ -1,0 +1,17 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "author": {
+    "name": "Zack-Zz",
+    "url": "https://github.com/Zack-Zz"
+  },
+  "description": "Delegate work to local Codex and assess the evidence in your Antigravity conversation.",
+  "displayName": "Codex Plugin Any",
+  "license": "Apache-2.0",
+  "logo": "assets/codex-plugin-any.png",
+  "name": "codex-plugin-any",
+  "repository": "https://github.com/Zack-Zz/codex-plugin-any",
+  "suggestedPrompts": [
+    "Ask Codex for a read-only review in this worktree and check its evidence."
+  ],
+  "version": "1.0.3"
+}

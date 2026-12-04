@@ -1,0 +1,131 @@
+{
+  "base_commit": "1b856953afca422c03bfc9a0ddef890358feffd6",
+  "config_hash": "6ac8f156abb724edad1af4892d966ff586312ecd17fe02f59a0d4047ed74a634",
+  "plan_hash": "7a7e0638757c6b76fe44f5c76e35e6b8c126e77ea20298d471d46461d2fdbe5a",
+  "record": {
+    "bundle_sha256": "b9435188ccfc8bf2493c52dc19a46883d97e63ce08aff30add96cfa227bf30f0",
+    "channel": "stable",
+    "git_installs": {
+      "antigravity": {
+        "files": {
+          "published/antigravity/codex-plugin-any/1.0.3/LICENSE": "e591c02a0b2ea7717d99e15bd51ea05d879bbf5a4452d66d15b51a7107d3821a",
+          "published/antigravity/codex-plugin-any/1.0.3/NOTICE": "6728b3dff175efe673c1d6a402f5d9f548127a20960a6efdf9047dae1e36ecfb",
+          "published/antigravity/codex-plugin-any/1.0.3/README.md": "a38a67d5beb68077e7b88b4667ff245f019eac097ff09d9a4ed4317295fc41d2",
+          "published/antigravity/codex-plugin-any/1.0.3/README_CN.md": "a4f501759da5bf62af9f2f2777eef73d8379ea439533bbd7e080ea64bff249dd",
+          "published/antigravity/codex-plugin-any/1.0.3/artifact.json": "207af7fa76623a60b266218ed228109aac249ef6b901d03b2c656ce7fccd4beb",
+          "published/antigravity/codex-plugin-any/1.0.3/assets/codex-plugin-any.png": "118f66edbe15ac131840f63f69845bb78c3f8b706d47bde8a2f45c1ec417b74a",
+          "published/antigravity/codex-plugin-any/1.0.3/hooks.json": "381df62c4c4364fcac96efac4583f9fb9854a7421388b3fc570ed84901b03c83",
+          "published/antigravity/codex-plugin-any/1.0.3/plugin.json": "cefb62e330e11468fc40742c5123eab046393303423759fa04534856838cfbc6",
+          "published/antigravity/codex-plugin-any/1.0.3/release/toolchain.lock.json": "5aa53c82c69d2e067e40e9f7e2f300511742caac39016faa8530cde0ac747d43",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/cli.mjs": "229c2a7871a722d15b5244aa3f057950ce473866e3146dffb3cf8e2ede2f83d6",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/codex/executor.mjs": "46ccfd6c841f59fbf420690af7a6bfd170d804d75b68c6e1577355b311869944",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/codex/isolation.mjs": "77a6ce44f1e3bd03d522b422a3610d5aa6da9e03f008e2b59c8d7d4fd592deba",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/host-context.mjs": "fc0ee2c6d32d9a6ba3f6d406520106d52af73ed82dea4c1c5e90f67a2a3acd56",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/host-hook.mjs": "0b2e86a27a83b82b38f89d68b83f5aa74f3d68b746ae7299f909ebf9dfc37d1a",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/alignment.mjs": "72eb14702b32897c51927ec1c1581b3d9c0caea4610b9868deb512b4ca35c5aa",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/decision-inbox.mjs": "28bea85995bce4cc07a26ab1289c67f2b8bbccc6e190513e49b5ff1513d4e19f",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/engine.mjs": "64c7a5ee66134e65e5e4166b684114493b13431c4bfd7975a2ee726446ae57c8",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/native-decision.mjs": "145ee2e944bf193353377bd5757a6b52f804c0adf5e12a0f02acd2d566a2c1c9",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/preferences.mjs": "0dfe82dcdc72e88272d5b4c387e21f7ddd3255dffdb72aaee2f56a8088d8af78",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/selection.mjs": "65cf91ce2ece389a549e2956e4c998e1973b4c051785a16d012e9a954eb39528",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/store.mjs": "c480aac0976c0053ad1a75a7da308085dcf5331c5233f745579e9ce359bcd71b",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/task-prompt.mjs": "f525203bae063472395251f5d85a4883ebefbe831fe5b6ca2312e937aebeb765",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/jobs/worker.mjs": "a64be39c9d52d7f0c4945e109f223a17971cab7852c0840b0654ea23ec52bd21",
+          "published/antigravity/codex-plugin-any/1.0.3/runtime/workflow.mjs": "d3cc3788f61803a8fbab89e346c1e37b05e923cd066580acdc08d28de79ea69b",
+          "published/antigravity/codex-plugin-any/1.0.3/scripts/lib/app-server.mjs": "fe71a0879f801c1eb47919deda342656fe36a9270e5356391bec5f45f9591f78",
+          "published/antigravity/codex-plugin-any/1.0.3/scripts/lib/broker-endpoint.mjs": "1b08324b6690241eb50411145d914aa4305e31265a82a7e065508933bc1eacb5",
+          "published/antigravity/codex-plugin-any/1.0.3/scripts/lib/process.mjs": "e09168dbd61dff5d5d70bcb2bc937835f719b5294869d55176ac9bcc96a4bc85",
+          "published/antigravity/codex-plugin-any/1.0.3/skills/delegate-to-codex/SKILL.md": "8bb24a658348e9c546fda28dee8ea11189473f49e41bc6f437877a141425e1ce",
+          "published/antigravity/codex-plugin-any/1.0.3/skills/delegate-to-codex/references/workflow.md": "32e5887115f7c70e83d1481348467a9645c28f25892da6e9e315ba8228042b60"
+        },
+        "revision": null
+      }
+    },
+    "hosts": {
+      "antigravity": {
+        "asset": {
+          "browser_download_url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.3/codex-plugin-any-1.0.3-antigravity-plugin.zip",
+          "id": 830895949,
+          "name": "codex-plugin-any-1.0.3-antigravity-plugin.zip",
+          "sha256": "1f691d77639d9e87c7dac1b42278ee8eecc8da15c85494ce32fb90f9e918f045",
+          "size": 307732
+        },
+        "entry": null,
+        "installer_format": "zip",
+        "package_content_hash": "74b928e60c96f025465f5211f628deb89f846a8ad1e0758a1a7131af0a060637"
+      },
+      "claude": {
+        "asset": {
+          "browser_download_url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.3/codex-plugin-any-1.0.3-claude-plugin.zip",
+          "id": 830895893,
+          "name": "codex-plugin-any-1.0.3-claude-plugin.zip",
+          "sha256": "8707193eb31dcce1cc6c1b5ac7e86bfdf185180edab96d24f25835f849941d61",
+          "size": 374876
+        },
+        "entry": {
+          "description": "Coordinate local Codex tasks from Claude Code, review the evidence, and continue the same task.",
+          "name": "codex-plugin-any",
+          "version": "1.0.3"
+        },
+        "installer_format": "zip",
+        "package_content_hash": "f729422a1cae8fa57ef6cced0ad56ee2046c2c453665a731cc991ce736bbab4a"
+      },
+      "zcode": {
+        "asset": {
+          "browser_download_url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.3/codex-plugin-any-1.0.3-zcode-plugin.zip",
+          "id": 830895935,
+          "name": "codex-plugin-any-1.0.3-zcode-plugin.zip",
+          "sha256": "d2854ce7a7420a27aacc2a8417e9f29f2ae75b8109ec943b2b83a2d0eb6d277d",
+          "size": 307649
+        },
+        "entry": {
+          "description": "Coordinate local Codex tasks and review their results in a ZCode conversation.",
+          "displayName": "Codex Plugin Any",
+          "icon": "https://raw.githubusercontent.com/Zack-Zz/codex-plugin-any/d50db8c2c642cd46794e12050d2b1f43fc015d90/plugins/codex/assets/codex-plugin-any.png",
+          "name": "codex-plugin-any",
+          "version": "1.0.3"
+        },
+        "installer_format": "zip",
+        "package_content_hash": "e4197e5277060c266076f0fecdd40590005eca67f6b91925c02b1612c9aac581"
+      }
+    },
+    "market_repository": "https://github.com/Zack-Zz/ai-code",
+    "mode": "stable",
+    "product_id": "codex-plugin-any",
+    "readiness": {
+      "accepted_hosts": [],
+      "limitations": [
+        "This is a local release bundle; no installation, upload, marketplace submission or Git change was performed.",
+        "Host evidence is a source-bound factual record, not user authorization or marketplace acceptance.",
+        "A previous bundle is caller-supplied trusted history with local integrity checks, not proof of a published release.",
+        "Raw host-session artifacts remain local; this bundle contains only their bindings and hashes.",
+        "Real host acceptance is unverified for: antigravity, claude, zcode"
+      ],
+      "package_content_hashes": {
+        "antigravity": "74b928e60c96f025465f5211f628deb89f846a8ad1e0758a1a7131af0a060637",
+        "claude": "f729422a1cae8fa57ef6cced0ad56ee2046c2c453665a731cc991ce736bbab4a",
+        "zcode": "e4197e5277060c266076f0fecdd40590005eca67f6b91925c02b1612c9aac581"
+      },
+      "pending_acceptance": [
+        "antigravity",
+        "claude",
+        "zcode"
+      ],
+      "publication_ready": true
+    },
+    "release_id": 468790478,
+    "release_published_at": "2026-12-04T06:53:38Z",
+    "release_url": "https://github.com/Zack-Zz/codex-plugin-any/releases/tag/codex-plugin-any%2Fv1.0.3",
+    "repository": "https://github.com/Zack-Zz/codex-plugin-any",
+    "schema_version": 5,
+    "source_revision": "204af2ce6d7007111eb8433c133d08bb696854f4",
+    "source_tree_hash": "be6e548b01cabc3334b4c47e29d913e93063626a54b0e79b252591d332e9e909",
+    "tag": "codex-plugin-any/v1.0.3",
+    "toolchain": {
+      "repository": "Zack-Zz/ai-code",
+      "revision": "f9cd27be07a28e21c969625d9529c5e25202f23f"
+    },
+    "version": "1.0.3"
+  },
+  "schema_version": 1
+}
