@@ -1,10 +1,10 @@
 {
   "files": {
     ".agents/plugins/marketplace.json": "fce1e41c481a8bd791153d13930f5c2b17e016c1960d3f9dc80cc72841c2ec33",
-    ".claude-plugin/marketplace.json": "58d8e20c2391ae29595b299393382562857cbaf350030162b45562091b5bd6bf",
-    "marketplace.json": "a4c72bd2f964761eda13acb4c2236de3870e101b40e52f27042baed964c5c6bd",
+    ".claude-plugin/marketplace.json": "1982c7c0de57f734d2ef2284e37460df16e7c29980ea338f1297ca164339f7dd",
+    "marketplace.json": "430de7312a1084921079834b4b3b607340159863c2ef96fb37c35be1d8d979f8",
     "published/dsh/index.json": "cba50d58194c404c08971afa669f1b7fbcb42f0d963e33434e2e0aeabe690e17"
   },
-  "published_index_sha256": "aa2871599dcf465799319c5b4bc42f11cfe921857a283a035b715b7fd1db6478",
+  "published_index_sha256": "02714e8dd679c61daba5584cce165b65e9061fa7f300b8ce8587c3c859ccd6f0",
   "schema_version": 2
 }

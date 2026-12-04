@@ -36,12 +36,12 @@
       "name": "codex-plugin-any",
       "source": {
         "path": "codex-plugin-any",
-        "sha256": "d2854ce7a7420a27aacc2a8417e9f29f2ae75b8109ec943b2b83a2d0eb6d277d",
+        "sha256": "598dccc8ee1d5218b0d6dbd02d779df5ced7f6ddd1473d910109af1cb3c5b274",
         "source": "url",
         "type": "zip",
-        "url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.3/codex-plugin-any-1.0.3-zcode-plugin.zip"
+        "url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.4/codex-plugin-any-1.0.4-zcode-plugin.zip"
       },
-      "version": "1.0.3"
+      "version": "1.0.4"
     }
   ]
 }
