@@ -1,9 +1,17 @@
 const js = require('@eslint/js');
 const globals = require('globals');
+const { external_sources = {}, transports } = require('./distribution.json');
+
+// These are frozen external installers. The marketplace gate verifies their
+// bytes against the source release; local plugins keep their normal lint rules.
+const externalInstallers = Object.entries(external_sources).flatMap(([id, source]) =>
+    source.hosts.filter(host => transports[host] === 'git-subdir')
+        .map(host => `published/${host}/${id}/**`)
+);
 
 module.exports = [
     {
-        ignores: ['node_modules/**', 'plugins/reed/prototype/dist/**', 'plugins/reed/prototype/.evidence/**']
+        ignores: ['node_modules/**', 'plugins/reed/prototype/dist/**', 'plugins/reed/prototype/.evidence/**', ...externalInstallers]
     },
     js.configs.recommended,
     {
