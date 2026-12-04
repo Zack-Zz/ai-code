@@ -123,7 +123,8 @@
   `marketplace check` 只读核验公开快照、冻结源码 S 与固定分发提交 D。
   不手工修改公开清单，正式市场更新通过受审核的计划与部署流程执行。
 - 唯一手动发行入口为 main 的 Build & publish plugins / 构建与发布插件，
-  只选择 plugin 与 operation=build|publish，版本和说明读取 product/release
+  选择 plugin、operation=build|publish 与 runner_mode=hosted|local（默认 hosted），
+  可用 expected_sha 绑定已复核 main 提交；版本和说明读取 product/release
   源码，规范标签自动派生。build 完整构建与复验，不远端写入；publish 经
   plugin-release 环境创建或复用不可变标签、回读附件并公开 Release，正式版
   自动调用内部市场工作流，preview 只公开 Release。市场 plan 只读，deploy
@@ -131,6 +132,17 @@
   环境若配置审核人，运行暂停等待批准，不接受 absent 或 force push。
   同版本不同公开字节拒绝；市场失败可按相同未变版本重跑 publish 继续同步。
   本地工作流验证不等于远端执行、环境权限或真实宿主升级通过。
+- 云端 runner 资源不可用时，可按 [runner 指南](docs/release-runners.zh-CN.md) 切换到
+  专用隔离 macOS self-hosted runner；两仓 release 与中央市场沿用同一 runner_mode。
+  使用 `.github/scripts/release_fallback.py` 先只读 plan，获本次构建授权后显式
+  `--dispatch`，只调度同 SHA 的 local build，不自动取消或 publish。先核对并停止
+  仍活跃的同产品旧运行，再切换，已终态不再取消；测试失败、查找超时或环境待审批不等于无资源。
+  main 已前进须复核当前 SHA 后显式 local build；local publish 用成功 build 的
+  head_sha 填 expected_sha，不能借旧失败自动发布新提交。旧运行名未绑定产品时
+  按 manual_review 核对原产品与源码，再显式构建；不能由 --plugin 参数反推归属。
+  保留不可变标签、同版字节及环境审批，不为恢复升号，不把本地测试当作宿主验收。
+  runner 安装、注册与全局机器配置须另有明确授权；两个人账号仓库需分别注册 runner，
+  不把一个仓库的注册当作另一仓已可用。
 
 ## 授权边界
 

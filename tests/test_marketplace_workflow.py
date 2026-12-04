@@ -132,11 +132,11 @@ if __name__ == '__main__':
     unittest.main()
 
 class ExternalWorkflowTests(unittest.TestCase):
-    def test_external_dispatch_has_only_receipt_strings_and_a_protected_trusted_writer(self):
+    def test_external_dispatch_has_receipt_strings_optional_runner_and_a_protected_trusted_writer(self):
         text = (ROOT / '.github/workflows/register-external-release.yml').read_text()
         self.assertIn('workflow_dispatch:', text)
         self.assertEqual(re.findall(r'^      ([a-z_0-9]+):$', text, re.M),
-                         ['plugin', 'version', 'release_id', 'source_sha', 'bundle_sha256'])
+                         ['plugin', 'version', 'release_id', 'source_sha', 'bundle_sha256', 'runner_mode'])
         self.assertEqual(text.count('type: string'), 5)
         self.assertIn("github.ref == 'refs/heads/main'", text)
         self.assertIn('environment: plugin-marketplace', text)

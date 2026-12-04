@@ -9,6 +9,10 @@ on:
       source_tag:
         type: string
         required: true
+      runner_mode:
+        type: string
+        required: false
+        default: hosted
 
 permissions:
   contents: read
@@ -24,7 +28,7 @@ env:
 jobs:
   plan:
     if: ${{ github.ref == 'refs/heads/main' }}
-    runs-on: macos-latest
+    runs-on: ${{ fromJSON(inputs.runner_mode == 'local' && '["self-hosted","macOS","ai-code-release-local"]' || '["macos-latest"]') }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -92,7 +96,7 @@ jobs:
     environment: plugin-marketplace
     permissions:
       contents: write
-    runs-on: macos-latest
+    runs-on: ${{ fromJSON(inputs.runner_mode == 'local' && '["self-hosted","macOS","ai-code-release-local"]' || '["macos-latest"]') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

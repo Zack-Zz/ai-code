@@ -130,12 +130,14 @@ python3 tooling/plugin_tool.py release verify --plugin codevow --path /private/t
 ## 运行唯一 Actions 入口
 
 在 GitHub Actions 选择 **Build & publish plugins / 构建与发布插件**，
-从 **main** 运行，只需选择两个输入：
+从 **main** 运行，选择以下输入：
 
 | 输入 | 选项 |
 |---|---|
 | `plugin` | `codevow`、`ai-agent-delegation`、`codestack` |
 | `operation` | `build`、`publish` |
+| `runner_mode` | `hosted`（默认）、`local`（专用 macOS self-hosted runner） |
+| `expected_sha` | 可选的已复核 main 完整 SHA；local publish 填本地 build 成功时的 SHA |
 
 版本和说明读取已提交的插件源码，无需填写源码标签、计划哈希或证据路径。
 
@@ -154,6 +156,43 @@ python3 tooling/plugin_tool.py release verify --plugin codevow --path /private/t
 开关、分支/环境限制、required reviewers，以及操作账号调度与批准运行的权限。
 Agent 可在用户授权内准备和启动运行；配置了环境审核人时，须由有资格的审核人
 在 GitHub 批准待部署作业。缺少批准或权限时保留待处理状态，不绕过保护。
+
+默认使用 GitHub-hosted runner。云端资源不可用时，按[runner 配置与恢复指南](release-runners.zh-CN.md)
+显式切换 `local`：同一 Actions 工作流在专用 Mac 上执行真实测试和打包，继续保留
+环境审批，再发布 GitHub Release 并更新共享 `ai-code` 市场。这里不是向 GitHub
+Actions Marketplace 发布 Action。切换 runner 或仅改 CI 不构成插件升号理由。
+内部市场工作流沿用发布运行的 `runner_mode`。
+
+Hosted 旧运行已到终态且有明确的 runner 容量告警时，先看只读 fallback 计划，
+再在用户本次构建授权内调度 local **build**：
+
+```sh
+python3 .github/scripts/release_fallback.py --repo Zack-Zz/ai-code --run-id OLD_RUN --plugin codevow
+python3 .github/scripts/release_fallback.py --repo Zack-Zz/ai-code --run-id OLD_RUN --plugin codevow --dispatch
+```
+
+产品和 run ID 替换为本次目标。辅助程序不安装 runner、不取消运行、不发布。
+只有旧终态运行仍与 main 同一 SHA、工作流支持 local，且确认是 runner 未分配
+而非业务检查失败时才切换。main 已前进时，复核当前 main 后显式构建该 SHA：
+
+```sh
+gh workflow run release.yml --repo Zack-Zz/ai-code --ref main -f plugin=codevow -f operation=build -f runner_mode=local -f expected_sha=REVIEWED_MAIN_SHA
+```
+
+旧版运行名未绑定产品时，`manual_review` 表示即使资源故障属实，也要先核对原
+产品和源码，再用上面的显式 local build 绑定已审 main SHA。已到终态的运行
+不再发送取消请求。
+
+Local build 成功后，使用该运行的确切 `head_sha` 执行已授权的正式发布；中途
+main 变化则重新核对：
+
+```sh
+gh workflow run release.yml --repo Zack-Zz/ai-code --ref main -f plugin=codevow -f operation=publish -f runner_mode=local -f expected_sha=LOCAL_BUILD_HEAD_SHA
+```
+
+保留 build/publish 链接并跟到终态。旧运行停止和发布中断处理见
+[runner 恢复指南](release-runners.zh-CN.md)。新 AI 会话可使用内部
+[交接 Prompt](publish-handoff.zh-CN.txt)，发送前替换目标及本次授权范围。
 
 ## 制品、市场记录与重试
 
@@ -239,7 +278,7 @@ Antigravity。本地、外部与退役 ID 不能冲突。源产品的公共资�
 
 源仓先公开并回读 stable Release，再向中央 **main** 调度
 [Register external plugin release](../.github/workflows/register-external-release.yml)。
-入口只有五个字符串字段：
+入口有五个公开事实字符串字段，另可选择 runner：
 
 | 字段 | 必须对应的公开事实 |
 |---|---|
@@ -247,6 +286,16 @@ Antigravity。本地、外部与退役 ID 不能冲突。源产品的公共资�
 | `release_id` | 源仓公开 Release ID |
 | `source_sha` | 源仓 main 可达的冻结完整提交 |
 | `bundle_sha256` | 实际下载的完整 release bundle ZIP 的 SHA256 |
+| `runner_mode` | `hosted`（默认）或 `local`，同时用于 plan 和受保护的 deploy |
+
+资源恢复时保持五个公开事实不变，按[runner 指南](release-runners.zh-CN.md)操作；
+不能只因中央作业缺 runner 就重新公开源仓版本。
+
+旧登记运行终态后，已授权的 local 恢复沿用原已验证回执字段：
+
+```sh
+gh workflow run register-external-release.yml --repo Zack-Zz/ai-code --ref main -f plugin=codex-plugin-any -f version=VERSION -f release_id=RELEASE_ID -f source_sha=SOURCE_SHA -f bundle_sha256=BUNDLE_SHA256 -f runner_mode=local
+```
 
 维护者可在同一入口提交相同字段，补登记遗漏的通知。源仓通知作业需要由安装到
 目标中央仓、具有 Actions 写权限的 GitHub App 生成短期令牌。生产端 workflow

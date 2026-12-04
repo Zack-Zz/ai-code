@@ -1,0 +1,18 @@
+请构建并正式发布 ai-code 中的 <产品 ID>，再验证它在共享 ai-code 插件市场中的条目。发送本 Prompt 前，请把 <产品 ID> 替换为这次的唯一目标产品；未替换时先确定目标，不能默认发布所有插件。这里的市场不是 GitHub Actions Marketplace。
+
+仓库是 /Users/zhouze/Documents/git_projects/ai-code。先阅读 AGENTS.md、目标插件 AGENTS.md、docs/publishing.zh-CN.md、docs/release-runners.zh-CN.md 和 .agents/skills/ai-code-plugin-release/SKILL.md。我授权你复审、修复、验证、提交并推送这次发布需要的改动，在 GitHub 触发构建和正式发布，完成正式市场同步并跟到终态。保留其他工作，发布范围仅含目标产品。该授权不包括创建机器账号、安装/注册 runner、修改全局配置或用户机器上的插件安装。
+
+1. 核对版本和公开状态。读取工作区、main、完整标签、该产品最近公开正式 Release 及市场记录，再运行 python3 tooling/plugin_tool.py release version-status --plugin <产品 ID>。各产品独立计版，首次正式版用 1.0.0；有真实发行内容变化才默认加一个 patch，同轮未发候选保持版本。仅改 CI、runner、测试、包外文档或版本号不触发升号。已有标签但 Release 缺失/draft 时核对冻结输入并复用原版本；Release 已公开且内容未变时保留版本，市场一致即完成，缺登记只恢复同步。不要移动标签、覆盖同版资产或手改公开市场清单。
+
+2. 验证并交付源码。按发布指南与技能做真实检查、构建及独立验包，复审最终 diff，只提交推送本次授权内容。分别报告静态检查、测试、包完整性；原生安装、搜索、自动调用与宿主运行仍需真实宿主证据。先确认需要的改动已经进入 main，再调度远端发布。
+
+3. 默认云端构建。核对 Actions、plugin-release / plugin-marketplace 环境及操作账号权限。默认从 main 以 plugin=<产品 ID>、operation=build、runner_mode=hosted 构建，记录本次 head_sha，成功后再以相同 expected_sha 执行 operation=publish。保留环境审批；需要人工操作时给出运行链接及操作，凭证只在安全入口配置，不读取或输出无关凭证。
+
+4. 资源不足才切换。先看旧运行的 jobs、annotations 和日志。业务测试失败需要调查修复；queued 本身不证明资源不足；环境待审批需要审核人；通知查找超时意味着结果未知，先查中央运行。只有确认 GitHub-hosted runner 未获分配资源才考虑 local。切换前先核对同产品旧运行；仍活跃时取消并等待终态，已终态则不再取消，检查是否已有市场作业；不能并行 hosted/local 发布，不取消其他产品。辅助程序本身不自动取消。
+   先只读：python3 .github/scripts/release_fallback.py --repo Zack-Zz/ai-code --run-id <旧运行 ID> --plugin <产品 ID>
+   核对计划后在本次构建授权内加 --dispatch。它只对旧终态、有明确 runner 分配失败告警、无业务测试失败、main 未变化且支持 local 的情况启动 operation=build,runner_mode=local,expected_sha=<原 SHA>，不会发布。main 已前进时复核新提交，然后显式用 gh workflow run release.yml --repo Zack-Zz/ai-code --ref main -f plugin=<产品 ID> -f operation=build -f runner_mode=local -f expected_sha=<已复核当前 main SHA>；不能借旧失败自动发布新提交。旧版运行名未绑定产品时，辅助程序返回 manual_review；即使资源告警属实，也要通过原运行输入/日志核对产品和源码，再显式以 expected_sha 绑定已审 main SHA 运行 local build，不能用 --plugin 参数反推原产品。
+   Local build 成功后才运行 publish，并以该成功 build 的 head_sha 填 expected_sha。主分支再次变化时停止复核。专用隔离 macOS runner 须预先按 runner 指南配置；未注册/Offline 时报告准确前提，不擅自在个人账号下安装。使用 self-hosted、macOS、ai-code-release-local 标签，保留真实测试、打包、附件回读和环境审批。
+
+5. 发布与市场恢复。跟进 publish 和内部市场 plan/deploy 到终态；环境审批由有资格的人在 GitHub 完成。中断或取消不等于回滚，重试前先读 tag、Release、附件、发布回执和市场记录。已公开但市场失败时使用原版本和同一已验证字节继续同步，不重新升号。回读全部公开附件，并运行 marketplace check；需要的源/tag 对象缺失时先按指南取回，不把缺失解释为首次发布。
+
+6. 交付结果。返回产品版本、源码提交与标签、build / publish / 市场运行和 Release 链接、runner 模式、真实检查结果及剩余事项。分别说明 Release 是否已公开、正式市场是否一致、原生宿主是否实测。使用本地 runner 时在全部相关运行终态后按指南停止前台 runner 并确认 Offline；若无权限代操作，交付明确停用步骤。用户机器上的插件安装与全局宿主配置由用户另行决定。

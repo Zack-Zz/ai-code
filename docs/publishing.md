@@ -160,12 +160,14 @@ and summaries still undergo strict byte verification. See the
 ## Run the single Actions entry
 
 On GitHub Actions, select **Build & publish plugins / 构建与发布插件** and run it
-on **main**. There are two inputs:
+on **main**. Select these inputs:
 
 | Input | Choices |
 |---|---|
 | `plugin` | `codevow`, `ai-agent-delegation`, `codestack` |
 | `operation` | `build`, `publish` |
+| `runner_mode` | `hosted` (default), `local` (dedicated macOS self-hosted runner) |
+| `expected_sha` | Optional full reviewed main SHA; use the successful local build's SHA for local publish |
 
 Version and notes come from the committed plugin source. There is no source-tag,
 plan-hash, or evidence-path input.
@@ -192,6 +194,52 @@ required reviewers and the acting account's permission to dispatch and approve.
 An agent may prepare and dispatch within the user's authorization; a configured
 environment reviewer must approve the pending deployment through GitHub. Keep
 the run pending if that approval or permission is unavailable.
+
+GitHub-hosted runners are the default. When runner capacity is unavailable, use
+the [runner setup and recovery guide](release-runners.md) to switch explicitly
+to `local`. The same Actions workflow then runs real checks and packaging on
+the dedicated Mac, retains environment approvals, and publishes to GitHub
+Release and the shared `ai-code` marketplace. It does not publish a GitHub Action
+to GitHub Actions Marketplace. Runner changes and CI-only changes do not by
+themselves justify a plugin version increment. The internal marketplace workflow
+inherits `runner_mode` from the release run.
+
+For a terminal hosted run with an explicit runner-capacity annotation, inspect
+the read-only fallback plan, then dispatch a local **build** within the user's
+build authorization:
+
+```sh
+python3 .github/scripts/release_fallback.py --repo Zack-Zz/ai-code --run-id OLD_RUN --plugin codevow
+python3 .github/scripts/release_fallback.py --repo Zack-Zz/ai-code --run-id OLD_RUN --plugin codevow --dispatch
+```
+
+Replace the product and run ID with the intended release. The helper never
+installs runners, cancels jobs or publishes. It only switches when the terminal
+run and main still bind the same SHA, the workflow supports local mode, and the
+failure is confirmed runner allocation rather than failed business checks. If
+main advanced, review current main and explicitly build that SHA instead:
+
+```sh
+gh workflow run release.yml --repo Zack-Zz/ai-code --ref main -f plugin=codevow -f operation=build -f runner_mode=local -f expected_sha=REVIEWED_MAIN_SHA
+```
+
+For a legacy run whose title does not bind the product, `manual_review` requires
+checking its original product and source even when capacity failure is genuine.
+Then use the explicit local build above, bound to the reviewed main SHA. An
+already terminal run does not need another cancellation request.
+
+After the local build succeeds, use its exact `head_sha` for an authorized
+publication; recheck main if it changed in between:
+
+```sh
+gh workflow run release.yml --repo Zack-Zz/ai-code --ref main -f plugin=codevow -f operation=publish -f runner_mode=local -f expected_sha=LOCAL_BUILD_HEAD_SHA
+```
+
+Keep the build and publish run URLs and follow both to terminal status. See the
+[runner recovery guide](release-runners.md) for stopping old runs and handling
+partial publication. An internal handoff prompt is available in
+[Chinese](publish-handoff.zh-CN.txt); replace its target and authorization scope
+before sending it to a new AI session.
 
 ## Artifacts, marketplace records, and retries
 
@@ -300,7 +348,7 @@ retired identities must not conflict. The source product must include its
 
 The source repository publishes and reads back its stable Release first. It then
 dispatches [Register external plugin release](../.github/workflows/register-external-release.yml)
-on central **main**, with five string inputs:
+on central **main**, with five public-fact string inputs and a runner choice:
 
 | Input | Required fact |
 |---|---|
@@ -308,8 +356,20 @@ on central **main**, with five string inputs:
 | `release_id` | Public source Release ID |
 | `source_sha` | Full frozen source commit, reachable from source main |
 | `bundle_sha256` | SHA256 of the downloaded complete release bundle ZIP |
+| `runner_mode` | `hosted` (default) or `local`, for both plan and protected deploy |
 
 Maintainers can use the same workflow and fields to repair a missed notification.
+For runner recovery, preserve all five public facts and follow the
+[runner recovery guide](release-runners.md); do not restart source publication
+solely because a central job lacks a runner.
+
+After the old registration is terminal, an authorized local recovery uses the
+same verified receipt fields:
+
+```sh
+gh workflow run register-external-release.yml --repo Zack-Zz/ai-code --ref main -f plugin=codex-plugin-any -f version=VERSION -f release_id=RELEASE_ID -f source_sha=SOURCE_SHA -f bundle_sha256=BUNDLE_SHA256 -f runner_mode=local
+```
+
 The notifier needs a short-lived token from a GitHub App installed on the central
 repository with Actions write permission. The producer workflow uses
 `MARKETPLACE_APP_ID` as an Actions variable and `MARKETPLACE_APP_PRIVATE_KEY` as a

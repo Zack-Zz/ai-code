@@ -102,8 +102,23 @@ Review 实际 diff、测试结果和剩余风险，只暂存本次授权文件�
 
 ## GitHub 一键构建与发布
 
-唯一手动入口是 main 上的 **Build & publish plugins / 构建与发布插件**，输入只有
-`plugin` 与 `operation=build|publish`；版本与说明读取已提交源码。
+从 main 的 **Build & publish plugins / 构建与发布插件** 选择 `plugin` 与
+`operation=build|publish`。可选 `runner_mode` 默认 `hosted`，
+`expected_sha` 可绑定已经核对的 main 提交。版本与说明读取已提交源码。
+
+**托管 runner 资源不足。** 依照[本地 runner 操作指南](../../../docs/release-runners.zh-CN.md)
+检查原 run、当前 main 和本地 runner。优先用下面的只读命令判断是否可切换：
+
+```sh
+python3 .github/scripts/release_fallback.py --repo OWNER/REPO --run-id OLD_RUN --plugin ID
+```
+
+若返回 `local_build_available` 且已获构建授权，原命令加 `--dispatch` 提交同一 SHA 的
+local build。记录返回的运行链接并等待成功。收到 `existing_build` 时核对已有运行终态。
+源码已前进或旧运行缺少产品身份时，先核对原任务及最新 main，再显式启动绑定新 SHA 的
+local build。测试失败时调查该步骤；已开始发布时先回读 Release 和市场状态。
+确认有正式发布授权后，在同一工作流选择 `runner_mode=local`、`operation=publish`，
+`expected_sha` 使用成功 build 的 head_sha。跟进中央市场终态及搜索验收。
 
 - `build` 完整构建并复验、保存 Actions artifacts，不写远端标签、Release 或市场。
 - `publish` 需要用户本次公开发行授权；创建或复用不可变标签，回读完整附件后公开

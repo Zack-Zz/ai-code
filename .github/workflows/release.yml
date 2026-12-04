@@ -1,4 +1,5 @@
 name: Build & publish plugins / 构建与发布插件
+run-name: Release ${{ inputs.plugin }} / ${{ inputs.operation }} / ${{ inputs.runner_mode || 'hosted' }}
 
 on:
   workflow_dispatch:
@@ -15,6 +16,17 @@ on:
         default: build
         type: choice
         options: [build, publish]
+      runner_mode:
+        description: Runner / 执行器（local requires a dedicated macOS runner）
+        required: false
+        default: hosted
+        type: choice
+        options: [hosted, local]
+      expected_sha:
+        description: Expected workflow source commit / 预期工作流源码提交（可留空）
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -25,11 +37,12 @@ env:
 concurrency:
   group: plugin-release-${{ github.repository }}-${{ inputs.plugin }}
   cancel-in-progress: false
+  queue: max
 
 jobs:
   prepare:
     if: ${{ github.ref == 'refs/heads/main' }}
-    runs-on: macos-latest
+    runs-on: ${{ fromJSON(inputs.runner_mode == 'local' && '["self-hosted","macOS","ai-code-release-local"]' || '["macos-latest"]') }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -39,6 +52,15 @@ jobs:
       tag: ${{ steps.prepare.outputs.tag }}
       version: ${{ steps.prepare.outputs.version }}
     steps:
+      - name: Verify expected source commit
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          ACTUAL_SHA: ${{ github.sha }}
+        run: |
+          if [ -n "$EXPECTED_SHA" ] && [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
+            echo "::error::expected_sha does not match the workflow source commit"
+            exit 1
+          fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
@@ -108,7 +130,7 @@ jobs:
   publish:
     if: ${{ inputs.operation == 'publish' && github.ref == 'refs/heads/main' }}
     needs: prepare
-    runs-on: macos-latest
+    runs-on: ${{ fromJSON(inputs.runner_mode == 'local' && '["self-hosted","macOS","ai-code-release-local"]' || '["macos-latest"]') }}
     timeout-minutes: 15
     environment: plugin-release
     permissions:
@@ -164,3 +186,4 @@ jobs:
     with:
       plugin: ${{ inputs.plugin }}
       source_tag: ${{ needs.prepare.outputs.tag }}
+      runner_mode: ${{ inputs.runner_mode }}
