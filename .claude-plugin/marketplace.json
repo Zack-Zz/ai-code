@@ -30,11 +30,11 @@
       "description": "Coordinate local Codex tasks from Claude Code, review the evidence, and continue the same task.",
       "name": "codex-plugin-any",
       "source": {
-        "sha256": "bf6f149dd526686ec0e4581265d2ab3b42c262c5a24d31d0e897f4b63ba52f9b",
+        "sha256": "e3f8f749cb9ed30f17952d9f7855fa0667f69c4a569bd79da0337e8a51576c83",
         "source": "archive",
-        "url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.1/codex-plugin-any-1.0.1-claude-plugin.zip"
+        "url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.2/codex-plugin-any-1.0.2-claude-plugin.zip"
       },
-      "version": "1.0.1"
+      "version": "1.0.2"
     }
   ]
 }

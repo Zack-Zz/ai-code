@@ -31,15 +31,17 @@
     },
     {
       "description": "Coordinate local Codex tasks and review their results in a ZCode conversation.",
+      "displayName": "Codex Plugin Any",
+      "icon": "https://raw.githubusercontent.com/Zack-Zz/codex-plugin-any/d50db8c2c642cd46794e12050d2b1f43fc015d90/plugins/codex/assets/codex-plugin-any.png",
       "name": "codex-plugin-any",
       "source": {
         "path": "codex-plugin-any",
-        "sha256": "fb13c86c8068edd4b66ebcff6b574a9a55a14e500a2774db53bc71420f27d9c8",
+        "sha256": "306a19d6bda42c2347a510ce89942819cd16434a44ab09f727fab72cc230442d",
         "source": "url",
         "type": "zip",
-        "url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.1/codex-plugin-any-1.0.1-zcode-plugin.zip"
+        "url": "https://github.com/Zack-Zz/codex-plugin-any/releases/download/codex-plugin-any%2Fv1.0.2/codex-plugin-any-1.0.2-zcode-plugin.zip"
       },
-      "version": "1.0.1"
+      "version": "1.0.2"
     }
   ]
 }
