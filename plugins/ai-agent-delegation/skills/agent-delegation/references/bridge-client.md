@@ -68,3 +68,21 @@ get/watch/continue/cancel 必须使用准确 taskId。Bridge 核对 caller 归�
 session，禁止 `--last` 或“最近会话”；续接使用新写操作 requestId，发生同一
 续接请求的网络重试时复用该 ID。artifact read 只能读取登记产物，不提供
 任意文件路径。取消返回后继续查询实际终态。
+
+## 桌面扩展
+
+Codex 辅助控制 ZCode 和 Antigravity 桌面时，按
+[桌面指南](desktop-coordination.zh-CN.md)或 [English guide](desktop-coordination.md)
+调用 `desktop preflight/create/get/watch/claim/report/feedback/cancel/verify/review`。
+每个命令均使用 `--spec-file PATH` 或 `--spec-file -`。create 另需 `--intent-file`，
+所有 taskSpec.scopeReference 与真实 intent 引用一致。正文不得自填
+coordinatorSessionId，Bridge CLI 从 CODEX_THREAD_ID 读取当前宿主身份。
+请求组 ID 必须与响应一致。写操作 requestId 在 JSON 正文，超时不自动重试。
+
+该通道与原 engine/task API 分开协商，不将 Antigravity 传入旧原生执行接口。
+插件宿主名单表示安装位置，Codex 指挥 Antigravity 不要求在执行端安装本插件。
+
+发送助手本次插入的正文前运行本地 `desktop guard --spec-file -`，按桌面指南
+传入 action 绑定、实际观测的 engine 与 draft。guard 只查询 desktop.get，不发送聊天或保存草稿。
+先确认输入框为空，用户已有私人草稿不得采集。仅完整匹配原 prompt 且目标、
+焦点和有效期仍正确时 canSend 为 true。发送后仍须回读消息并报告。

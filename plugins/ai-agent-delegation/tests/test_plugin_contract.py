@@ -17,6 +17,19 @@ from plugin_tools.release.metadata import capture_release, validate_listing
 
 
 class PluginContractTests(unittest.TestCase):
+    def test_desktop_path_precedes_native_engine_discovery_in_every_package(self):
+        spec = load_product(PLUGIN)
+        for host in spec.hosts:
+            files = package_files(spec, host)
+            entry = files["skills/agent-delegation/SKILL.md"].decode("utf-8")
+            desktop = entry.find("references/desktop-coordination.md")
+            self.assertGreater(desktop, 0)
+            self.assertLess(desktop, entry.index("查询 engine list"))
+            for suffix in ("", ".zh-CN"):
+                guide = files[f"skills/agent-delegation/references/desktop-coordination{suffix}.md"].decode("utf-8")
+                for phrase in ("desktop guard", "workspace-activity", "appliedIssueId", "notSent"):
+                    self.assertIn(phrase, guide)
+
     def test_task_spec_example_matches_frozen_consumer_fields(self):
         text = (PLUGIN / "skills/agent-delegation/references/handoff-contract.md").read_text()
         examples = re.findall(r"```json\n(.*?)\n```", text, re.S)

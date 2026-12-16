@@ -54,3 +54,19 @@ separate authorization. Task records and receipts do not grant it.
 - Advanced: [delegation skill](skills/agent-delegation/SKILL.md), [Bridge client commands](skills/agent-delegation/references/bridge-client.md) and [handoff contract](skills/agent-delegation/references/handoff-contract.md)
 
 [MIT](LICENSE). Maintained by Zack-Zz.
+
+## Codex desktop coordination
+
+Ask Codex to coordinate ZCode for backend work and Antigravity desktop for frontend
+work, with the repositories and allowed changes. Codex checks each desktop project,
+uses dedicated sessions, tracks progress and sends corrections back to the same
+session. It yields when you type, focus changes or an unrelated draft is present.
+Routine follow-up within your grant does not require repeated confirmation.
+
+This host-assisted extension requires the corresponding Bridge desktop commands,
+registered desktopProfiles and a controller bound to the originating Codex session.
+Codex supplies the computer tools. Bridge records actions and results, schedules
+registered verification commands and retains unknown actions for reconciliation.
+Native desktop control and actual host behavior require separate acceptance.
+
+See the [desktop coordination guide](skills/agent-delegation/references/desktop-coordination.md).

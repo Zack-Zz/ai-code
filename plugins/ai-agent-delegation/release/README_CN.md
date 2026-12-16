@@ -48,3 +48,15 @@
 - 高级资料：[派发技能](skills/agent-delegation/SKILL.md)、[Bridge 客户端命令](skills/agent-delegation/references/bridge-client.md)与[交接契约](skills/agent-delegation/references/handoff-contract.md)
 
 [MIT](LICENSE)，维护者 Zack-Zz。
+
+## Codex 协调桌面客户端
+
+可以指定“ZCode 负责后端，Antigravity 桌面负责前端，你协调接口、纠偏和验收”，
+并说明仓库、允许修改范围和约束。Codex 核对项目和专用会话，向原会话反馈问题。
+你正在输入、焦点改变或存在无关草稿时会让路。原授权内的日常跟进不反复确认。
+
+此辅助模式要求 Bridge 支持 desktop 操作、已有 desktopProfiles 登记和绑定发起
+Codex 会话的 controller。Codex 提供电脑操作能力，Bridge 记录状态并统一执行
+登记验证。未知发送先对账。原生桌面控制和真实宿主行为仍需单独验收。
+
+详见[桌面协调指南](skills/agent-delegation/references/desktop-coordination.zh-CN.md)。

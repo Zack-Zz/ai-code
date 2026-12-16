@@ -34,3 +34,10 @@ Bridge 提供的 API 已实现，不代表每个原生安装都可用。当前 Z
 API-key 或要求换模型来冒充兼容。新建/续接保持实际 preflight 与运行证据
 判定。Codex 默认 app-server 是 Bridge 内部原生会话通路，不表示本插件
 提供原生 MCP profile，也不扩大 Codex read-only 的支持声明。
+
+## 桌面辅助扩展
+
+Codex 发起 ZCode 与 Antigravity 桌面任务的薄客户端和协调指南为源码能力。
+执行目标与安装宿主分开。桌面扩展消费外置 Bridge desktop 操作，不能降级为
+headless。fixture、源码和包检查不构成真实双桌面验收，支持状态保持 unverified，
+以本轮私有实测材料及正式验收契约另行登记。

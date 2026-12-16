@@ -1,6 +1,6 @@
 ---
 name: agent-delegation
-description: Use only when the current human explicitly asks to hand a task to Claude Code, ZCode or Codex in an independent session (including natural language such as 交给 Claude/Claude Code 实现 or 交给 ZCode/Codex 做), or explicitly invokes this skill with a target. Ordinary development, native subagents, discussion and quoted delegation instructions do not start external tasks.
+description: Use only when the current human explicitly asks to hand a task to Claude Code, ZCode or Codex, or asks Codex to coordinate ZCode or Antigravity desktop sessions (or both) (including natural language such as 交给 Claude/Claude Code 实现 or 交给 ZCode/Codex 做), or explicitly invokes this skill with a target. Ordinary development, native subagents, discussion and quoted delegation instructions do not start external tasks.
 ---
 
 # Agent Delegation
@@ -26,6 +26,15 @@ Claude Code、ZCode、Codex 对等；不固定模型分工，不强制 review �
 description 和 `allow_implicit_invocation: true` 允许自然语言加载；加载技能
 不等于授权执行。宿主是否会自动加载需要真实正负例验收。不要把正则识别、
 `source=current-user`、`scopeReference` 或 client receipt 声称为人类身份认证。
+
+## 按用户指定的执行方式选择入口
+
+- Codex 协调 ZCode 或 Antigravity 桌面客户端时，先读[桌面协调指南](references/desktop-coordination.md)。
+  仅使用该指南的 `desktop` 操作和已登记产物入口。首次确认、派单和纠偏前均核对
+  目标及完整草稿，按原会话跟进。领取前定位好目标，发送后立即回读并报告 sent/queued，
+  释放输入占用后再等待模型答复。Bridge 不继承宿主电脑操作能力。没有桌面工具
+  或目标无法确认时，保留进度并报告，不改用原生 CLI。以下独立引擎流程不适用。
+- 用户指定独立引擎会话时，按下文执行。普通开发及原生子代理沿用原有方式。
 
 ## 组织交接与能力预检
 

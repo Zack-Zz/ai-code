@@ -9,6 +9,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 
 API_VERSION = "agent-bridge/v1"
 ENGINES = ("claude-code", "zcode", "codex")
@@ -19,7 +20,9 @@ OPERATIONS = {
     "task.continue": ("task", "continue"), "task.cancel": ("task", "cancel"),
     "artifact.list": ("artifact", "list"), "artifact.read": ("artifact", "read"),
 }
-WRITES = {"task.start", "task.continue", "task.cancel"}
+DESKTOP_VERBS = ("preflight", "create", "get", "watch", "claim", "report", "feedback", "cancel", "verify", "review")
+DESKTOP_WRITES = {"desktop." + verb for verb in ("create", "claim", "report", "feedback", "cancel", "verify", "review")}
+WRITES = {"task.start", "task.continue", "task.cancel"} | DESKTOP_WRITES
 
 
 class ClientError(Exception):
@@ -56,7 +59,7 @@ class JsonArgumentParser(argparse.ArgumentParser):
 
 def _read_json(path):
     try:
-        value = json.loads(Path(path).read_text(encoding="utf-8"))
+        value = json.loads(sys.stdin.read(4 * 1024 * 1024 + 1) if path == "-" else Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raise ClientError("INVALID_INPUT", "input must be a readable JSON file") from None
     if not isinstance(value, dict):
@@ -135,6 +138,94 @@ class BridgeClient:
             raise ClientError("BRIDGE_UNAVAILABLE", "Bridge executable could not be run; check the controlled executable configuration",
                               exit_code=1, execution_disposition="not_started" if operation in WRITES else None) from None
         return self._response(process, operation, request_id)
+
+    def guard(self, payload):
+        """Check only the assistant-owned draft against the currently claimed action."""
+        fields = {"groupId", "slot", "actionId", "marker", "desktopProject", "engine", "draft", "focus", "sessionId"}
+        if not isinstance(payload, dict) or set(payload) - fields:
+            raise ClientError("DRAFT_NOT_VERIFIED", "invalid local guard input")
+        for name in ("groupId", "slot", "actionId", "marker", "desktopProject"):
+            _value(payload.get(name), name)
+        if payload.get("engine") not in ("zcode", "antigravity"):
+            raise ClientError("DRAFT_NOT_VERIFIED", "verify the actual target application before sending")
+        if payload.get("focus") != "clear" or not isinstance(payload.get("draft"), str):
+            raise ClientError("DRAFT_NOT_VERIFIED", "check target focus and the assistant-owned draft before sending")
+        view = self.desktop("get", {"groupId": payload["groupId"]})["data"]
+        tasks = view.get("tasks") if isinstance(view, dict) else None
+        if not isinstance(tasks, list) or any(not isinstance(task, dict) for task in tasks):
+            raise ClientError("DRAFT_NOT_VERIFIED", "desktop task response is malformed")
+        matches = [task for task in tasks if task.get("slot") == payload["slot"]]
+        if len(matches) != 1:
+            raise ClientError("DRAFT_NOT_VERIFIED", "desktop task binding is unavailable")
+        task = matches[0]
+        action = task.get("action")
+        if not isinstance(action, dict):
+            raise ClientError("DRAFT_NOT_VERIFIED", "desktop action response is malformed")
+        expiry = action.get("expiresAt")
+        valid = task.get("phase") == "claimed" and task.get("desktopProject") == payload["desktopProject"] and task.get("engine") == payload["engine"]
+        valid = valid and action.get("actionId") == payload["actionId"] and action.get("marker") == payload["marker"]
+        valid = valid and type(expiry) in (int, float) and expiry > time.time() * 1000
+        valid = valid and (not task.get("cancelling") or action.get("kind") == "stop")
+        valid = valid and action.get("kind") in ("check", "work", "feedback", "stop")
+        valid = valid and (not view.get("recoveryOnly") or (task.get("cancelling") and action.get("kind") == "stop"))
+        if task.get("sessionId"):
+            valid = valid and payload.get("sessionId") == task["sessionId"]
+        prompt = action.get("prompt")
+        valid = valid and isinstance(prompt, str) and bool(prompt) and payload["draft"].replace("\r\n", "\n") == prompt.replace("\r\n", "\n")
+        if not valid:
+            raise ClientError("DRAFT_NOT_VERIFIED", "draft or desktop action no longer matches; do not send")
+        return {"apiVersion": API_VERSION, "operation": "desktop.guard", "data": {
+            "groupId": payload["groupId"], "slot": payload["slot"], "actionId": payload["actionId"], "canSend": True}}
+
+    def desktop(self, verb, payload, *, intent=None):
+        """Consume the host-assisted desktop extension without owning UI or task state."""
+        if verb not in DESKTOP_VERBS:
+            raise ClientError("UNKNOWN_OPERATION", "unsupported desktop operation")
+        if not isinstance(payload, dict) or "coordinatorSessionId" in payload:
+            raise ClientError("INVALID_INPUT", "desktop input must omit host-owned session identity")
+        _value(payload.get("groupId"), "groupId")
+        operation = "desktop." + verb
+        request_id = payload.get("requestId")
+        if operation in DESKTOP_WRITES:
+            _value(request_id, "requestId")
+        if verb == "create":
+            if not isinstance(intent, dict) or intent.get("source") != "current-user" or intent.get("kind") != "delegation":
+                raise ClientError("NO_DELEGATION_INTENT", "desktop create requires explicit current-user delegation")
+            reference = intent.get("scopeReference")
+            tasks = payload.get("tasks")
+            if not reference or not isinstance(tasks, list) or not tasks or any(
+                not isinstance(task, dict) or not isinstance(task.get("taskSpec"), dict) or task["taskSpec"].get("scopeReference") != reference
+                for task in tasks
+            ):
+                raise ClientError("INTENT_REFERENCE_MISMATCH", "all task scopes must reference the current-user request")
+        wait_ms = payload.get("waitMs", 0)
+        if type(wait_ms) is not int or not 0 <= wait_ms <= 45000:
+            raise ClientError("INVALID_INPUT", "waitMs must be an integer between 0 and 45000")
+        encoded = json.dumps(payload, ensure_ascii=False)
+        if len(encoded.encode("utf-8")) > 4 * 1024 * 1024:
+            raise ClientError("INVALID_INPUT", "desktop input exceeds its size limit")
+        argv = [self.executable]
+        for flag, value in (("--config", self.config), ("--caller-ref", self.caller_ref)):
+            if value is not None:
+                argv.extend([flag, _value(value, flag)])
+        argv.extend(["desktop", verb, "--spec-file", "-", "--json"])
+        try:
+            process = subprocess.run(argv, input=encoded, capture_output=True, text=True, encoding="utf-8", shell=False,
+                                     timeout=max(65, wait_ms / 1000 + 5))
+        except subprocess.TimeoutExpired:
+            raise ClientError("BRIDGE_TIMEOUT", "desktop response timed out; query the same group before retrying",
+                              exit_code=1, execution_disposition="unknown" if operation in DESKTOP_WRITES else None) from None
+        except UnicodeError:
+            raise ClientError("INVALID_BRIDGE_RESPONSE", "Bridge stdout must be UTF-8 JSON", exit_code=1,
+                              execution_disposition="unknown" if operation in DESKTOP_WRITES else None) from None
+        except OSError:
+            raise ClientError("BRIDGE_UNAVAILABLE", "Bridge executable could not be run", exit_code=1,
+                              execution_disposition="not_started" if operation in DESKTOP_WRITES else None) from None
+        response = self._response(process, operation, request_id)
+        if not isinstance(response["data"], dict) or response["data"].get("groupId") != payload.get("groupId"):
+            raise ClientError("INVALID_TASK_BINDING", "desktop response belongs to another group", exit_code=1,
+                              execution_disposition="unknown" if operation in DESKTOP_WRITES else None)
+        return response
 
     @staticmethod
     def _response(process, operation, request_id):
@@ -296,6 +387,13 @@ def main(argv=None):
             selected.add_argument("--cursor")
             selected.add_argument("--wait-ms", type=int)
     parsers.append(task.add_parser("list"))
+    desktop = groups.add_parser("desktop").add_subparsers(dest="verb", required=True)
+    for verb in (*DESKTOP_VERBS, "guard"):
+        selected = desktop.add_parser(verb)
+        selected.add_argument("--spec-file", required=True)
+        if verb == "create":
+            selected.add_argument("--intent-file", required=True)
+        parsers.append(selected)
     artifacts = groups.add_parser("artifact").add_subparsers(dest="verb", required=True)
     for name in ("list", "read"):
         selected = artifacts.add_parser(name)
@@ -312,7 +410,12 @@ def main(argv=None):
     values = vars(args)
     consumer = BridgeClient(config=args.config, caller_ref=args.caller_ref)
     try:
-        if operation == "task.start":
+        if args.group == "desktop" and args.verb == "guard":
+            response = consumer.guard(_read_json(args.spec_file))
+        elif args.group == "desktop":
+            response = consumer.desktop(args.verb, _read_json(args.spec_file),
+                                        intent=_read_json(args.intent_file) if args.verb == "create" else None)
+        elif operation == "task.start":
             result = consumer.dispatch(_read_json(args.spec_file), _read_json(args.intent_file), target_engine=args.engine,
                                        caller_engine=args.caller_engine, project=args.project, request_id=args.request_id,
                                        independent_session=args.independent_session, receipt_path=args.receipt_file,
