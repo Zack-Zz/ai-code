@@ -11,8 +11,11 @@
 按[安装指南](../../docs/installation.zh-CN.md)在宿主中安装并启用插件，
 可安装插件以市场列表为准。
 
-需要 Python 3，以及单独配置的 `agent-bridge/v1` CLI。Agent Bridge 负责连接
-编码助手和保存任务，需要 Node.js 22.16+；目标编码工具另行安装并完成原生认证。
+需 Python 3、Node.js 22.16 以上版本和单独配置的 `agent-bridge/v1` CLI。
+从 [Agent Bridge 1.0.0](https://github.com/Zack-Zz/ai-mcp/releases/tag/agent-bridge/v1.0.0) 下载
+安装包和 `SHA256SUMS`。核对摘要后在下载目录运行
+`npm install --global ./ai-mcp-agent-bridge-1.0.0.tgz`，再用
+`agent-bridge --help` 确认命令可用。目标编码工具另行安装并完成登录。
 按 [Bridge 入门与配置](https://github.com/Zack-Zz/ai-mcp/blob/main/packages/agent-bridge/README.md#构建与受控配置)
 登记项目、工具和发起会话。
 

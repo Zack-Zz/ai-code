@@ -2,7 +2,7 @@
   "schema_version": 1,
   "product_id": "ai-agent-delegation",
   "display_name": "Agent Delegation",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "repository": "https://github.com/Zack-Zz/ai-code",
   "license": "MIT",
   "publisher": {"name": "Zack-Zz", "url": "https://github.com/Zack-Zz"},

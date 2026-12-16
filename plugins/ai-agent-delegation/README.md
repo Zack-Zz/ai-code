@@ -12,9 +12,12 @@ existing task. The plugin ID is `ai-agent-delegation`.
 Follow the [installation guide](../../docs/installation.md) to install and enable the
 plugin in your host. Available plugins are listed in the marketplace.
 
-You need Python 3 and a separately configured `agent-bridge/v1` CLI.
-Agent Bridge connects the coding assistants and keeps task state; it requires
-Node.js 22.16+ and separately installed, authenticated target tools.
+Install Python 3 and configure the `agent-bridge/v1` CLI separately.
+Download [Agent Bridge 1.0.0](https://github.com/Zack-Zz/ai-mcp/releases/tag/agent-bridge/v1.0.0) and
+verify the tarball against `SHA256SUMS`. With Node.js 22.16 or later,
+run `npm install --global ./ai-mcp-agent-bridge-1.0.0.tgz` from the download directory,
+then check `agent-bridge --help`.
+Install and sign in to the target coding tools separately.
 Follow [Bridge setup and configuration](https://github.com/Zack-Zz/ai-mcp/blob/main/packages/agent-bridge/README.md#构建与受控配置)
 to register the project, tools and caller session.
 
