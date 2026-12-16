@@ -1,0 +1,73 @@
+{
+  "content_hash": "1efd0f3014466e111cc3a1cf58e0e6781ee7f6efaf76a0fe7a6c83af8618ff2e",
+  "files": [
+    [
+      "LICENSE",
+      "9dd7243a184fe5bf71f8ab9589d4ee5b39eca61babbc9cab86fb3409d9e345e1"
+    ],
+    [
+      "README.md",
+      "218ef93b77c3708e2bf0d227b2c73fcbb3bb6ebc235ff05b90e003e9d5ab92ef"
+    ],
+    [
+      "README_CN.md",
+      "e25dfe12b42456d5c364ed845a3c26d2914f1f2c6478b1ba14bd7f0a6b6a8e4d"
+    ],
+    [
+      "assets/delegation.svg",
+      "fd8736154bc1d3cc929e70676ed146ba0fbcd5a51582bf8c06acb5b1c2b7b663"
+    ],
+    [
+      "docs/host-evaluation.md",
+      "af506ef5d2ff4e595eb4321573dcac58699975208042b0e0a3a0a8d1f1fc9d02"
+    ],
+    [
+      "docs/support-matrix.md",
+      "1ce6e52161ba8dfa52797286bba2fe216dee7a210c37a2ea8675203a9eeadf30"
+    ],
+    [
+      "plugin.json",
+      "9540d1a08cd911d94fed58b4ee8e3090970ed190c5311b3ca6f16703a8bb9c4b"
+    ],
+    [
+      "skills/agent-delegation/SKILL.md",
+      "9dc5001fa584458ed1c05649ddf5e7eed8114bf2d1429a35b6f67f72008d4d0d"
+    ],
+    [
+      "skills/agent-delegation/agents/openai.yaml",
+      "9ee5f103d88d1ec72a16756ad403459b56b971f461e6c21ec85d7c234aab3bd9"
+    ],
+    [
+      "skills/agent-delegation/references/bridge-client.md",
+      "bdd3ed4f78a393415e7ea7dc80ae7c197ccb963405ceb64ea8e574b708f6b28b"
+    ],
+    [
+      "skills/agent-delegation/references/desktop-coordination.md",
+      "620fd4ca008918943930a88994dc39e86bcd2d9b730f5519ef6a0cc2e656e7f8"
+    ],
+    [
+      "skills/agent-delegation/references/desktop-coordination.zh-CN.md",
+      "5b85913b4ed08038b94bc8701d40b74c37fa74a4b06ba59aa2a21799f79f5f96"
+    ],
+    [
+      "skills/agent-delegation/references/engine-compatibility.md",
+      "055d49b3d4550281acf3bc952084513c757e5cd796a60bffe7a7103f26f16b30"
+    ],
+    [
+      "skills/agent-delegation/references/handoff-contract.md",
+      "5febbbb3e5c033679292860d30368aa9dd377f877b3b7822fbc5fc40e3a4e1af"
+    ],
+    [
+      "tools/bridge_client.py",
+      "5ee5b57c78cd57bc6b8878dddb46a34b10951bb749697d5822c91f9c91b3811c"
+    ]
+  ],
+  "host": "codex",
+  "product_id": "ai-agent-delegation",
+  "profiles": [],
+  "schema_version": 1,
+  "source_revision": "c1e8f59bbb47cdb95e0c04ac762f9b55c29a6811",
+  "source_tree_hash": "e52a163946aaee224c4a6c0af0128aa4f70b38f50862444e29367ef30fdcb2fa",
+  "version": "1.0.0",
+  "working_tree_dirty": false
+}
