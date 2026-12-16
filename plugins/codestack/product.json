@@ -2,7 +2,7 @@
   "schema_version": 2,
   "product_id": "codestack",
   "display_name": "CodeStack",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "repository": "https://github.com/Zack-Zz/ai-code",
   "license": "MIT",
   "publisher": {
@@ -57,7 +57,8 @@
         "jpa.md",
         "mybatis.md",
         "frontend.md",
-        "java-design.md"
+        "java-design.md",
+        "rust.md"
       ]
     }
   ],

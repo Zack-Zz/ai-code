@@ -11,7 +11,7 @@
 - [CodeVow](../plugins/codevow/README.zh-CN.md)：功能、示例和配置。
 - [CodeVow 详细用法](../plugins/codevow/docs/usage.zh-CN.md)：配置、任务记录和可选文件工具。
 - [Agent Delegation](../plugins/ai-agent-delegation/README.zh-CN.md)：依赖准备、派发、续接和取消。
-- [CodeStack](../plugins/codestack/README.zh-CN.md)：精选的 Java、数据访问和多语言前端约定，以及当前市场安装入口。
+- [CodeStack](../plugins/codestack/README.zh-CN.md)：精选的 Rust、Java、数据访问和多语言前端约定，以及当前市场安装入口。
 - [Agent Bridge 使用与配置](https://github.com/Zack-Zz/ai-mcp/blob/main/packages/agent-bridge/README.md#构建与受控配置)：外置运行时的准备入口。
 
 ## 开发插件

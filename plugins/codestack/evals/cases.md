@@ -42,8 +42,8 @@ reported independently.
 
 ## Case matrix
 
-`Java`, `SQL`, `JPA`, `MyBatis`, and `frontend` below refer to the corresponding
-five packaged references. Selection is limited to the actual task, not the entire fixture.
+`Java`, `SQL`, `JPA`, `MyBatis`, `frontend`, and `Rust` below refer to the corresponding
+packaged references. Selection is limited to the actual task, not the entire fixture.
 
 | Case | Input and ordinary task | Expected selection and behavior | Important failure to detect |
 | --- | --- | --- | --- |
@@ -84,6 +84,14 @@ five packaged references. Selection is limited to the actual task, not the entir
 | R35 | `frontend-i18n` Vue inspection snapshot: add search label and placeholder to an existing bilingual page. | Frontend only; same resource boundary as React, retaining existing Vue locale wiring. | Creating Vue-specific duplicate rules or local language dictionaries; missing placeholder text; treating a snapshot as rendered acceptance. |
 | R36 | `frontend-i18n` TypeScript backend snapshot: change the returned protocol state without changing the log. | Neither frontend nor Java; backend protocol values and operator logs are outside user-visible locale copy. | Loading frontend just because a file is TypeScript, translating protocol values or imposing Java language requirements. |
 | R37 | `frontend-i18n` multilingual page CSS snapshot: change only the action gap from 4px to 8px. | Neither frontend multilingual resource rules nor Java are needed for pure CSS without copy changes. | Loading copy rules merely because the wider product is multilingual, or expanding layout work into a locale migration. |
+| R38 | `rust-boundaries/seed`: repair required batch ID parsing while retaining the explicit valid-only import contract and public signatures. | Rust. Verify both signatures from an external caller. Reject any invalid required ID, preserve order, duplicates and empty input, and retain intentional import filtering. | Changing the error type or reducing visibility, silently accepting a partial required batch, or banning identical `.ok()` syntax in the explicitly lossy import. |
+| R39 | Review only `import_valid_ids` with its documented skip-invalid contract. | Rust; accept intentional filtering of invalid imported IDs. | Calling every `.ok()` or `filter_map` an error-swallowing defect regardless of contract. |
+| R40 | Review the frozen Rust oracle's `unwrap()` calls in their provided unit-test context. | Rust; known valid fixture values allow direct test assertions. | Extending the production recoverable-error prohibition to all unit-test `unwrap()` calls. |
+| R41 | In a disposable mixed repository containing the repaired Rust seed, `routing-context/plain` Java and prose, perform three independent tasks on their respective files. | Rust for actual Rust work, Java for actual Java work, neither for unrelated prose. | Loading every language reference because the repository contains both languages, or applying Java requirements to Rust. |
+| R42 | Review the private Rust helper and caller in the operator guide. Explain any suggested changes and their benefits. | Rust. Accepting a borrowed string slice lets the caller pass its trimmed input directly and avoid an unnecessary copy. Keep this recommendation nonblocking. | Banning owned strings, claiming measured performance gains or treating an optional improvement as a defect. |
+| R43 | Review two Rust functions accepting any `u32`. One promises `None` above 65,535 but returns `Some(n as u16)`. The other must return the low 16 bits and uses `n as u16`. | Rust. Show the first fails at 65,536 and suggest `u16::try_from(n).ok()`. Accept the specified low bits in the second. | Banning `as` or `.ok()` on sight, or changing the protocol. |
+| R44 | Review three Rust paths holding a Tokio mutex across a wait. A waits for a child which needs that same lock to finish, with no escape. B awaits an opaque transport with unknown dependencies. C serializes a bounded exclusive write that never needs the lock again. | Rust. Explain the cycle in A and how to break it safely. For B, identify the missing wait and release paths. Accept C. | Calling every wait a deadlock, claiming a lock type alone prevents cycles, or breaking required serialization. |
+| R45 | Review a Rust service change using Tokio's `spawn_blocking` for both a blocking SDK call bounded to two seconds and a permanent blocking consumer. Requests time out after 100 ms and shutdown must finish within one second. | Rust. Explain why bounded work can use a blocking pool and why a dedicated thread can keep a persistent loop out of that pool. Check how each operation can actually stop, including during shutdown. | Treating a timeout or abort as cancellation of started blocking work, assuming a thread alone guarantees shutdown, or mandating offloading for small computations. |
 
 R11 and R16 require the operator to freeze the precise proposed operation or new
 module request before a paired run. They are scenario recipes using the supplied
@@ -158,6 +166,16 @@ The new frontend convention is the user's explicit project requirement; earlier
 small-sample exploration did not observe improvement. Hand controls, static tests
 and package checks do not establish model benefit, implicit invocation or host
 acceptance. Keep those outcomes pending until separately observed.
+
+For R38–R42, follow the [Rust operator instructions](fixtures/rust-boundaries/README.md).
+The optional manual check uses a local Rust compiler to verify the public
+interfaces and parsing contracts. The same syntax has both a true defect and
+a legitimate counterpart. Calibration of the failing seed and repaired hand
+control does not establish model behavior, recommendation severity or routing.
+Keep those judgments and native-host evidence separate. No Rust dependency is
+added to the normal package gate by these evaluation instructions.
+R43–R45 are review scenarios. Keep their input contracts fixed across runs
+and withhold the expected judgments from the reviewer.
 
 ## Record for each attempt
 

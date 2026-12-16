@@ -21,7 +21,7 @@ features and configuration, with shared tooling for packaging and distribution.
 |---|---|---|
 | **CodeVow** | Plan changes, develop with TDD, debug problems, review code and verify results | [CodeVow](plugins/codevow/README.md) |
 | **Agent Delegation** | Hand tasks to independent Claude Code, Codex or ZCode sessions and bring results back; requires Agent Bridge | [Agent Delegation](plugins/ai-agent-delegation/README.md) |
-| **CodeStack** | Apply selected Java, data-access and multilingual frontend conventions to the current change or review | [CodeStack](plugins/codestack/README.md) |
+| **CodeStack** | Apply selected Rust, Java, data-access and multilingual frontend conventions to the current change or review | [CodeStack](plugins/codestack/README.md) |
 
 | Path | Contents |
 |---|---|

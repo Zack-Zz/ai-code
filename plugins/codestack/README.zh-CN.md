@@ -8,7 +8,7 @@ CodeStack 以 `codestack` 发布，旧插件 ID 已退役。
 
 <img src="assets/codestack.png" alt="CodeStack 图标" width="96" />
 
-CodeStack 为编码助手提供精选的项目规范，覆盖跨语言的代码复用、Java 写法、
+CodeStack 为编码助手提供精选的项目规范，覆盖跨语言的代码复用、Rust 和 Java 写法、
 SQL/JPA/MyBatis 易错点及前端共享的多语言文案组织约定。插件 ID 为
 `codestack`。正式版通过同一个 `ai-code` 市场分发，
 可安装版本以[当前发行记录](https://github.com/Zack-Zz/ai-code/blob/main/published/index.json)为准。
@@ -26,6 +26,7 @@ SQL/JPA/MyBatis 易错点及前端共享的多语言文案组织约定。插件 
 
 通过宿主原生插件机制安装、启用后，直接描述普通开发或审查任务：
 
+- “审查这个 Rust 导入模块。严格模式遇到非法 ID 要报错，允许跳过坏记录的模式仍要能用。”
 - “为已有 Java 类增加这个字段和访问方法。”
 - “沿用生产构造方式，为这个服务增加测试。”
 - “修复订单列表逐条查询客户信息的问题。”
@@ -39,9 +40,11 @@ SQL/JPA/MyBatis 易错点及前端共享的多语言文案组织约定。插件 
 
 ## 具体要求
 
-- 注释语言按用户要求、项目或模块语言、宿主或系统语言的顺序选择；英文规则不强制英文注释。
-- 手写字段、方法、构造函数和参数完整写多行 Javadoc；方法内只注释核心逻辑。
-- 特殊测试实例在测试类内部准备，不增加生产代码中的测试专用构造函数或变相入口。
+- **Rust 强制禁令**仅适用于能确认的错误，包括应返回错误却触发 panic、丢失必须处理的失败、转换导致数值失真、违反内存安全前提、请求数据无限累积和死锁。审查时写明触发条件、后果和替代做法。允许跳过坏记录的导入可以用 `.ok()`，测试断言可以用 `unwrap()`。
+- **Rust 推荐写法**要说明适用条件和具体收益。例如，借用可以减少复制，枚举可以避免非法状态，缩小持锁范围可以降低竞争。保留有合理依据的其他做法，不能仅因未采纳建议就阻止交付。
+- Java 注释语言按用户要求、项目或模块语言、宿主或系统语言的顺序选择。英文规则不强制英文注释。
+- Java 手写字段、方法、构造函数和参数完整写多行 Javadoc。方法内只注释核心逻辑。
+- Java 特殊测试实例在测试类内部准备，不增加生产代码中的测试专用构造函数或变相入口。
 - 任何语言在编写辅助方法前都应优先复用适用的已有实现。多个调用方需要同一项尚未实现的能力时，抽到共享工具或负责该规则的业务组件中。
 - 业务类型和 Spring 组件优先顶级类型，确有具体必要性才保留嵌套，不迁移无关历史代码。
 - SQL 访问有边界，禁止逐条查询及懒加载、并行或缓存兜底中的隐藏变体；成本结论需要相应证据。
@@ -60,7 +63,7 @@ TypeScript 任务和不涉及文案的改动不因此引入国际化要求；Jav
 ## 资源与许可证
 
 - [技能入口](skills/code-standards/SKILL.md)
-- [Java](skills/code-standards/references/java.md)、[数据访问](skills/code-standards/references/data-access.md)、[JPA](skills/code-standards/references/jpa.md)、[MyBatis](skills/code-standards/references/mybatis.md)、[前端](skills/code-standards/references/frontend.md)
+- [Rust](skills/code-standards/references/rust.md)、[Java](skills/code-standards/references/java.md)、[数据访问](skills/code-standards/references/data-access.md)、[JPA](skills/code-standards/references/jpa.md)、[MyBatis](skills/code-standards/references/mybatis.md)、[前端](skills/code-standards/references/frontend.md)
 - [评测用例](evals/cases.md)：仅用于源码评测的输入和验收标准
 
 执行资源按显式白名单打包，包括技能、规则、图标与许可证，并附带可移植的中英 README。

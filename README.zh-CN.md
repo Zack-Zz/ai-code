@@ -19,7 +19,7 @@ ai-code 是一个 AI 编码插件项目，帮助你在 Claude Code、Codex、ZCo
 |---|---|---|
 | **CodeVow** | 规划改动、测试驱动开发、排查问题、审查代码与验证结果 | [CodeVow](plugins/codevow/README.zh-CN.md) |
 | **Agent Delegation** | 将任务交给独立的 Claude Code、Codex 或 ZCode 会话，并收回结果；需要 Agent Bridge | [Agent Delegation](plugins/ai-agent-delegation/README.zh-CN.md) |
-| **CodeStack** | 为当前改动或审查应用精选的 Java、数据访问和多语言前端约定 | [CodeStack](plugins/codestack/README.zh-CN.md) |
+| **CodeStack** | 为当前改动或审查应用精选的 Rust、Java、数据访问和多语言前端约定 | [CodeStack](plugins/codestack/README.zh-CN.md) |
 
 | 目录或文件 | 内容 |
 |---|---|

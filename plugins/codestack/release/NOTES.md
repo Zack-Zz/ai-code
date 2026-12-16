@@ -5,6 +5,18 @@
 Stable releases use the shared `ai-code` marketplace. Versions and availability
 are recorded in the [release index](https://github.com/Zack-Zz/ai-code/blob/main/published/index.json).
 
+## 1.0.4
+
+### English
+
+- Apply Rust conventions when writing or reviewing Rust code and tests. Report a mandatory violation only when the failure and its impact are clear, and explain the safer alternative.
+- Explain the benefit of each recommendation, from borrowing and type design to async work. Distinguish bounded blocking calls from persistent loops and preserve cancellation and shutdown behavior.
+
+### 中文
+
+- 编写或审查 Rust 代码和测试时按需使用 Rust 规范。只有能确认触发条件和后果时才判定违反强制禁令，并说明更安全的替代做法。
+- 推荐借用、类型设计或异步处理方式时说明具体收益。区分耗时有上限的阻塞调用和长期运行的循环，保留取消和关闭语义。
+
 ## 1.0.3
 
 ### English

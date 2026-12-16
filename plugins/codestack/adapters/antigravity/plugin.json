@@ -1,6 +1,6 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-  "description": "CodeStack covers shared implementation reuse across languages, Java writing, SQL/JPA/MyBatis access, and centralized copy resources for multilingual frontends.",
+  "description": "CodeStack covers cross-language reuse, Rust and Java conventions, SQL/JPA/MyBatis access, and shared text resources for multilingual frontends.",
   "license": "MIT",
   "repository": "https://github.com/Zack-Zz/ai-code",
   "logo": "assets/codestack.png",

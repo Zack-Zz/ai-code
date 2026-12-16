@@ -9,7 +9,7 @@ const repository = path.resolve(__dirname, '../../../..');
 const source = path.resolve(__dirname, '../..');
 const identity = 'codestack';
 const skillPath = 'skills/code-standards/SKILL.md';
-const references = ['data-access.md', 'frontend.md', 'java-design.md', 'java.md', 'jpa.md', 'mybatis.md'];
+const references = ['data-access.md', 'frontend.md', 'java-design.md', 'java.md', 'jpa.md', 'mybatis.md', 'rust.md'];
 const referenceDirectory = 'skills/code-standards/references';
 const iconPath = 'assets/codestack.png';
 
@@ -72,6 +72,11 @@ test('trusted tooling builds and independently checks all declared host packages
       const packagedSkill = fs.readFileSync(path.join(packageRoot, skillPath), 'utf8');
       const javaDesign = fs.readFileSync(path.join(packageRoot, referenceDirectory, 'java-design.md'), 'utf8');
       assert.match(packagedSkill, /^description: .*shared logic in any language/m, `${host} skill advertises the cross-language reuse scope`);
+      assert.match(packagedSkill, /^description: .*\bRust\b/m, `${host} advertises Rust work beyond shared helpers`);
+      assert.match(packagedSkill, /^\| \[Rust\]\(references\/rust\.md\) \|/m, `${host} routes Rust tasks to the packaged reference`);
+      const rust = fs.readFileSync(path.join(packageRoot, referenceDirectory, 'rust.md'), 'utf8');
+      assert.match(rust, /^## Mandatory prohibitions$[\s\S]+^## Recommendations$[\s\S]+\S/m,
+        `${host} keeps mandatory and advisory Rust rules separate`);
       assert.match(packagedSkill, /^## Reuse or extract shared implementations$/m);
       assert.ok(javaDesign.includes('(../SKILL.md#reuse-or-extract-shared-implementations)'));
       assert.ok(fs.existsSync(path.join(packageRoot, iconPath)), 'The CodeStack PNG must be packaged for every host.');
@@ -128,6 +133,7 @@ test('trusted release tools prepare and independently verify CodeStack for all d
       for (const name of ['README.md', 'README_CN.md']) {
         const readme = fs.readFileSync(path.join(packageRoot, name), 'utf8');
         assert.match(readme, /codestack/);
+        assert.ok(readme.includes('(skills/code-standards/references/rust.md)'), `${host} ${name} links the Rust rules`);
         assert.doesNotMatch(readme, /\.\.\//, 'Installed READMEs must not link outside the portable plugin.');
       }
     }
@@ -142,7 +148,7 @@ const brokenSources = [
     },
     diagnostic: /missing-rule\.md/,
   },
-  ...['jpa.md', 'frontend.md'].map((rule) => ({
+  ...['jpa.md', 'frontend.md', 'rust.md'].map((rule) => ({
     name: `a required rule omitted from the resource allowlist (${rule})`,
     mutate(plugin) {
       const filename = path.join(plugin, 'product.json');

@@ -1,6 +1,6 @@
 ---
 name: code-standards
-description: Use when implementing or reviewing helpers or shared logic in any language, or when implementing, changing, or reviewing Java code, SQL/JPA/MyBatis persistence, or user-visible frontend copy in a product with existing or explicitly requested multilingual support. Apply only the relevant conventions.
+description: Use when implementing or reviewing helpers or shared logic in any language, or when implementing, changing, or reviewing Rust or Java code and tests, SQL/JPA/MyBatis persistence, or user-visible frontend copy in a product with existing or explicitly requested multilingual support. Apply only the relevant conventions.
 origin: codestack
 ---
 
@@ -30,6 +30,7 @@ Read only the references that apply:
 
 | Reference | Read when | Apply to |
 | --- | --- | --- |
+| [Rust](references/rust.md) | Writing, changing or reviewing handwritten Rust code or tests | Confirm the failure before applying a prohibition. Keep recommendations advisory. |
 | [Java](references/java.md) and its [construction and type placement companion](references/java-design.md) | Writing, changing or reviewing handwritten Java declarations, implementations or tests | Type imports and references, comment language, complete multiline Javadoc, inline comments, test construction and necessary-only nested types |
 | [Data access](references/data-access.md) | Implementing, changing or reviewing confirmed relational/SQL access or its cost | Hidden per-item queries, bounded loading, result contracts and actual database work |
 | [JPA](references/jpa.md) | The change affects JPA mapping, entity construction, lifecycle, queries or persistence calls | Implicit loading/writes, delete propagation, pagination and provider-specific batching |
@@ -48,15 +49,11 @@ select the relevant persistence references even if no method body changes.
 For confirmed MyBatis mapper XML, select data-access and MyBatis rules, not
 Java Javadoc. JPA mapping or persistence XML uses the relevant JPA rules;
 select shared data-access rules when SQL behavior or cost is affected. Other
-XML does not acquire persistence rules from its file extension. Apply Java
-rules to related handwritten Java declarations only when those declarations
-are in the task scope. Pure conceptual questions, unrelated prose edits and
-work unrelated to these supported mechanisms need no default loading of their
-references. For frontend work, select the shared frontend reference only when
-the task affects user-visible copy and the product has existing or explicitly
-requested multilingual support. A single-language UI label, backend-only
-TypeScript change or CSS-only edit does not select that reference. Frontend work
-does not select Java or persistence references without a relevant affected path.
+XML alone does not imply persistence. Select Rust and Java only for affected
+code. A Cargo manifest elsewhere in the repository does not select Rust.
+Skip rule loading for purely conceptual questions and unrelated prose edits.
+Single-language UI labels, backend-only TypeScript and CSS-only edits do not
+select frontend copy rules. Frontend work alone does not select Java or SQL.
 
 ## Establish the actual stack
 

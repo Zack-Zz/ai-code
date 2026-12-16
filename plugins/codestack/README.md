@@ -9,7 +9,7 @@ is authoritative; released snapshots remain immutable.
 <img src="assets/codestack.png" alt="CodeStack icon" width="96" />
 
 CodeStack supplies a coding assistant with selected project conventions for
-code reuse across languages, Java writing, targeted SQL/JPA/MyBatis pitfalls,
+code reuse across languages, Rust and Java, targeted SQL/JPA/MyBatis pitfalls,
 and shared multilingual frontend copy organization.
 Its plugin ID is `codestack`.
 Stable releases are distributed through the shared `ai-code` marketplace. Check the
@@ -29,6 +29,7 @@ Select `codestack` from the shared `ai-code` marketplace.
 Once installed and enabled through your host's native plugin mechanism, describe
 your ordinary implementation or review task:
 
+- “Review this Rust importer. Reject invalid IDs in a required batch but keep valid-only imports working.”
 - “Add this field and its accessors to the existing Java class.”
 - “Add tests for this service using its production construction path.”
 - “Fix the order-list query that loads each customer separately.”
@@ -45,11 +46,20 @@ on either plugin.
 
 ## What it applies
 
-- Comment language: user requirement, then project/module language, then the
-  configured host/system language. English rule text does not force English comments.
-- Multiline Javadoc for handwritten fields, methods, constructors and parameters;
+- **Rust prohibitions** apply to a demonstrated failure. Examples include a
+  panic where the caller requires an error, a lost failure, a corrupted number,
+  a violated safety requirement, unbounded retention of request data or a
+  deadlock. Identify the trigger, consequence and safer alternative. Intentional
+  filtering and test assertions can legitimately use `.ok()` and `unwrap()`.
+- **Rust recommendations** explain when a change helps. Borrowing can avoid
+  copies, enums can prevent invalid states and short lock scopes can reduce
+  contention. Keep justified alternatives. Recommendations alone never block
+  acceptance.
+- For Java comments, follow the user's language requirement, then the project
+  or module, then the host or system language.
+- Multiline Javadoc for handwritten Java fields, methods, constructors and parameters;
   concise inline comments only for core logic.
-- Test-specific construction stays inside the test class, without production-only
+- Java test-specific construction stays inside the test class, without production-only
   test constructors or disguised entry points.
 - In any language, reuse suitable existing implementations before writing a
   helper. When multiple callers need the same missing behavior, extract it to
@@ -85,7 +95,7 @@ selection require measured evidence rather than the existence of a rule file.
 ## Resources and license
 
 - [Skill entry](skills/code-standards/SKILL.md)
-- [Java](skills/code-standards/references/java.md), [data access](skills/code-standards/references/data-access.md), [JPA](skills/code-standards/references/jpa.md), [MyBatis](skills/code-standards/references/mybatis.md), [frontend](skills/code-standards/references/frontend.md)
+- [Rust](skills/code-standards/references/rust.md), [Java](skills/code-standards/references/java.md), [data access](skills/code-standards/references/data-access.md), [JPA](skills/code-standards/references/jpa.md), [MyBatis](skills/code-standards/references/mybatis.md), [frontend](skills/code-standards/references/frontend.md)
 - [Evaluation cases](evals/cases.md): source-only fixtures and acceptance criteria
 
 The shared build packages only the allowlisted skill, references, icon and license.

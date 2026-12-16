@@ -12,7 +12,7 @@ records appear in the reference section at the end.
 - [CodeVow](../plugins/codevow/README.md): features, examples and configuration.
 - [Detailed CodeVow usage](../plugins/codevow/docs/usage.md): configuration, task records and optional file tools.
 - [Agent Delegation](../plugins/ai-agent-delegation/README.md): requirements, handoffs, continuation and cancellation.
-- [CodeStack](../plugins/codestack/README.md): selected Java, data-access and multilingual frontend conventions and current marketplace installation.
+- [CodeStack](../plugins/codestack/README.md): selected Rust, Java, data-access and multilingual frontend conventions and current marketplace installation.
 - [Agent Bridge setup](https://github.com/Zack-Zz/ai-mcp/blob/main/packages/agent-bridge/README.md#构建与受控配置): preparation of the external runtime.
 
 ## Develop plugins

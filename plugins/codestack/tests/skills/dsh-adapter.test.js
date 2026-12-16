@@ -28,7 +28,7 @@ const instructions = skill.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim();
 const rendered = `<skill_content name="code-standards">\n<skill_resources>\nBase directory for this skill: ${'x'.repeat(300)}\nResolve relative paths mentioned by this skill against the base directory before using them. Load referenced resources only as needed.\n</skill_resources>\n\n<skill_instructions>\n${instructions}\n</skill_instructions>\n</skill_content>`;
 const renderedLength = [...rendered].length;
 assert.ok(renderedLength < 8192, `CodeStack DSH skill length ${renderedLength} must fit the 8192-point pressure-pruning budget`);
-for (const resource of ['java.md', 'java-design.md']) {
+for (const resource of ['java.md', 'java-design.md', 'rust.md']) {
   const body = fs.readFileSync(path.join(root, 'skills/code-standards/references', resource), 'utf8');
   assert.ok([...body].length < 7000, `${resource}: reserve room for read framing`);
 }
