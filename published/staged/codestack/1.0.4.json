@@ -1,0 +1,204 @@
+{
+  "base_commit": "e29875360ba1efbb48b98296230ed5fcb397554a",
+  "config_hash": "6ac8f156abb724edad1af4892d966ff586312ecd17fe02f59a0d4047ed74a634",
+  "plan_hash": "066ec4a82c9359aea08778abd37140c12c3276130f1a2daf32455a66b7167b40",
+  "record": {
+    "channel": "stable",
+    "git_installs": {
+      "antigravity": {
+        "files": {
+          "published/antigravity/codestack/1.0.4/LICENSE": "9dd7243a184fe5bf71f8ab9589d4ee5b39eca61babbc9cab86fb3409d9e345e1",
+          "published/antigravity/codestack/1.0.4/README.md": "9df38ee7c9e710baa2db19bd5a3971ed55e1cbcb61204c24e5143623cb95b541",
+          "published/antigravity/codestack/1.0.4/README_CN.md": "b2949e20aaf3f7aa5808ec4af78a18ca89824ad0a25596d45e19e80865f639cd",
+          "published/antigravity/codestack/1.0.4/artifact.json": "9b07abb24408f31335cfebfbe0633851ead1ba1561062657c0e9b0aea7b25494",
+          "published/antigravity/codestack/1.0.4/assets/codestack.png": "620d80de95511cb2efb62334349aa9f9e5b59eba24aa3ce45b90104cdb37c694",
+          "published/antigravity/codestack/1.0.4/plugin.json": "4380e13db648c35b4c080572240f1dc9469b5ea31d2658889ae31ad11b13f385",
+          "published/antigravity/codestack/1.0.4/skills/code-standards/SKILL.md": "1bdb161e8e4d6d35966e42c18460f570524c4f50da3395a852f800a74333cfb2",
+          "published/antigravity/codestack/1.0.4/skills/code-standards/references/data-access.md": "7a2f03e90fbbf80ee147ca10c90947849322f0fda451e86092e688cd7866bafe",
+          "published/antigravity/codestack/1.0.4/skills/code-standards/references/frontend.md": "74d5d3e19c50edc1404e3a27f2cc2540e06b8b924595798f966aa4f4775a618e",
+          "published/antigravity/codestack/1.0.4/skills/code-standards/references/java-design.md": "6a01729ab6e8b1fda61179e64237647fcfa6d80dae5df43d08df824d43d0fee6",
+          "published/antigravity/codestack/1.0.4/skills/code-standards/references/java.md": "9c26931b6af97575515a1136536322ac6f0365300622171ff41eb14e09c444a6",
+          "published/antigravity/codestack/1.0.4/skills/code-standards/references/jpa.md": "0afafd0858f5bfa37a63eea9fe0491bbd5bee798d18e2f1777c0411a49663d24",
+          "published/antigravity/codestack/1.0.4/skills/code-standards/references/mybatis.md": "e0ba6f182bc2202e23a170b66e857f5abe6aed6d650bb14f8b1acb90eff7594b",
+          "published/antigravity/codestack/1.0.4/skills/code-standards/references/rust.md": "780ad55d50cf4625f30f93b30c8ef4591ddea0945d9b314b9a35a0679f7a36c1"
+        },
+        "revision": null
+      },
+      "codex": {
+        "files": {
+          "published/codex/codestack/1.0.4/LICENSE": "9dd7243a184fe5bf71f8ab9589d4ee5b39eca61babbc9cab86fb3409d9e345e1",
+          "published/codex/codestack/1.0.4/README.md": "9df38ee7c9e710baa2db19bd5a3971ed55e1cbcb61204c24e5143623cb95b541",
+          "published/codex/codestack/1.0.4/README_CN.md": "b2949e20aaf3f7aa5808ec4af78a18ca89824ad0a25596d45e19e80865f639cd",
+          "published/codex/codestack/1.0.4/artifact.json": "a0ebabb93c8e053c374c2d9a1af90697cdac56a0bb44246202512ee66ee9c0b0",
+          "published/codex/codestack/1.0.4/assets/codestack.png": "620d80de95511cb2efb62334349aa9f9e5b59eba24aa3ce45b90104cdb37c694",
+          "published/codex/codestack/1.0.4/plugin.json": "8256c62ead93f8b7c25b4ca6f34770640dbc40c79c33b312d28049730af8b1ab",
+          "published/codex/codestack/1.0.4/skills/code-standards/SKILL.md": "1bdb161e8e4d6d35966e42c18460f570524c4f50da3395a852f800a74333cfb2",
+          "published/codex/codestack/1.0.4/skills/code-standards/agents/openai.yaml": "06a1cad26a9b06881297faedd9cff324b17731ed234b1a608e2596008d407473",
+          "published/codex/codestack/1.0.4/skills/code-standards/references/data-access.md": "7a2f03e90fbbf80ee147ca10c90947849322f0fda451e86092e688cd7866bafe",
+          "published/codex/codestack/1.0.4/skills/code-standards/references/frontend.md": "74d5d3e19c50edc1404e3a27f2cc2540e06b8b924595798f966aa4f4775a618e",
+          "published/codex/codestack/1.0.4/skills/code-standards/references/java-design.md": "6a01729ab6e8b1fda61179e64237647fcfa6d80dae5df43d08df824d43d0fee6",
+          "published/codex/codestack/1.0.4/skills/code-standards/references/java.md": "9c26931b6af97575515a1136536322ac6f0365300622171ff41eb14e09c444a6",
+          "published/codex/codestack/1.0.4/skills/code-standards/references/jpa.md": "0afafd0858f5bfa37a63eea9fe0491bbd5bee798d18e2f1777c0411a49663d24",
+          "published/codex/codestack/1.0.4/skills/code-standards/references/mybatis.md": "e0ba6f182bc2202e23a170b66e857f5abe6aed6d650bb14f8b1acb90eff7594b",
+          "published/codex/codestack/1.0.4/skills/code-standards/references/rust.md": "780ad55d50cf4625f30f93b30c8ef4591ddea0945d9b314b9a35a0679f7a36c1"
+        },
+        "revision": null
+      },
+      "dsh": {
+        "files": {
+          "published/dsh/codestack/1.0.4/LICENSE": "9dd7243a184fe5bf71f8ab9589d4ee5b39eca61babbc9cab86fb3409d9e345e1",
+          "published/dsh/codestack/1.0.4/README.md": "9df38ee7c9e710baa2db19bd5a3971ed55e1cbcb61204c24e5143623cb95b541",
+          "published/dsh/codestack/1.0.4/README_CN.md": "b2949e20aaf3f7aa5808ec4af78a18ca89824ad0a25596d45e19e80865f639cd",
+          "published/dsh/codestack/1.0.4/artifact.json": "bfd41af0bb5c0b7afa34ef45f29501359f003adc0700ec4a5b8001ae89ba9d3e",
+          "published/dsh/codestack/1.0.4/assets/codestack-dsh.png": "a9ebc0bac58a7e9aacd07b45f1f4acf24cea7372f92cbdd15fe6e07a3518439f",
+          "published/dsh/codestack/1.0.4/assets/codestack.png": "620d80de95511cb2efb62334349aa9f9e5b59eba24aa3ce45b90104cdb37c694",
+          "published/dsh/codestack/1.0.4/cordis.patch.yml": "cc17abe2f0698d85d87a33ba84091f30fbf4bb095a1f899dbfa15d24ce420de4",
+          "published/dsh/codestack/1.0.4/locale/en.json": "12722fd6f55f0f98051f07c6e3f6cfd17dde11e1e3781f0d8691ab559c2cf992",
+          "published/dsh/codestack/1.0.4/locale/zh.json": "5b502896117ad18637513d2e1a2bd48a5afd6369f3de7585affbc44aa5f26e01",
+          "published/dsh/codestack/1.0.4/package.json": "1f0febea2779d580e16c90dafc60ed0db535af6133410f8f9daf863dea6f87de",
+          "published/dsh/codestack/1.0.4/skills/code-standards/SKILL.md": "1bdb161e8e4d6d35966e42c18460f570524c4f50da3395a852f800a74333cfb2",
+          "published/dsh/codestack/1.0.4/skills/code-standards/references/data-access.md": "7a2f03e90fbbf80ee147ca10c90947849322f0fda451e86092e688cd7866bafe",
+          "published/dsh/codestack/1.0.4/skills/code-standards/references/frontend.md": "74d5d3e19c50edc1404e3a27f2cc2540e06b8b924595798f966aa4f4775a618e",
+          "published/dsh/codestack/1.0.4/skills/code-standards/references/java-design.md": "6a01729ab6e8b1fda61179e64237647fcfa6d80dae5df43d08df824d43d0fee6",
+          "published/dsh/codestack/1.0.4/skills/code-standards/references/java.md": "9c26931b6af97575515a1136536322ac6f0365300622171ff41eb14e09c444a6",
+          "published/dsh/codestack/1.0.4/skills/code-standards/references/jpa.md": "0afafd0858f5bfa37a63eea9fe0491bbd5bee798d18e2f1777c0411a49663d24",
+          "published/dsh/codestack/1.0.4/skills/code-standards/references/mybatis.md": "e0ba6f182bc2202e23a170b66e857f5abe6aed6d650bb14f8b1acb90eff7594b",
+          "published/dsh/codestack/1.0.4/skills/code-standards/references/rust.md": "780ad55d50cf4625f30f93b30c8ef4591ddea0945d9b314b9a35a0679f7a36c1"
+        },
+        "revision": null
+      }
+    },
+    "hosts": {
+      "antigravity": {
+        "asset": {
+          "browser_download_url": "https://github.com/Zack-Zz/ai-code/releases/download/codestack%2Fv1.0.4/codestack-1.0.4-antigravity-plugin.zip",
+          "id": 889139622,
+          "name": "codestack-1.0.4-antigravity-plugin.zip",
+          "sha256": "dd53e3a99785c563a71aa7366ddcdedb863c85f58870490b0426bd3fdf55a42f",
+          "size": 973659
+        },
+        "entry": null,
+        "installer_format": "zip",
+        "package_content_hash": "f7fd8f461d6bae79a9094a03a0a222f133d9bdc85f4e12bec388ec54741e25ab"
+      },
+      "claude": {
+        "asset": {
+          "browser_download_url": "https://github.com/Zack-Zz/ai-code/releases/download/codestack%2Fv1.0.4/codestack-1.0.4-claude-plugin.zip",
+          "id": 889139571,
+          "name": "codestack-1.0.4-claude-plugin.zip",
+          "sha256": "6c0b538852270a766023603746dc686f89c3224f344977535cbc6088af2a95bf",
+          "size": 973620
+        },
+        "entry": {
+          "description": "CodeStack covers cross-language reuse, Rust and Java conventions, SQL/JPA/MyBatis access, and shared text resources for multilingual frontends.",
+          "displayName": "CodeStack",
+          "name": "codestack",
+          "version": "1.0.4"
+        },
+        "installer_format": "zip",
+        "package_content_hash": "115fbd4ca57381f4d5ebdb9f41c1cd8675166887e6d4b6dfed3dc76480e506ab"
+      },
+      "codex": {
+        "asset": {
+          "browser_download_url": "https://github.com/Zack-Zz/ai-code/releases/download/codestack%2Fv1.0.4/codestack-1.0.4-codex-plugin.zip",
+          "id": 889139575,
+          "name": "codestack-1.0.4-codex-plugin.zip",
+          "sha256": "d140ea0c110ac413c486be9bbb3af9a01d3ee28dd2df369ca1afe40d4af1e8d8",
+          "size": 974567
+        },
+        "entry": {
+          "category": "developer-tools",
+          "name": "codestack",
+          "policy": {
+            "authentication": "ON_INSTALL",
+            "installation": "AVAILABLE"
+          },
+          "version": "1.0.4"
+        },
+        "installer_format": "zip",
+        "package_content_hash": "0800aa66e18dbce320b257c0af2f2569740ac85fb4a679ab69648788351d4561"
+      },
+      "dsh": {
+        "asset": {
+          "browser_download_url": "https://github.com/Zack-Zz/ai-code/releases/download/codestack%2Fv1.0.4/codestack-1.0.4-dsh-plugin.tgz",
+          "id": 889139590,
+          "name": "codestack-1.0.4-dsh-plugin.tgz",
+          "sha256": "3a02fe0676f225336043fb72fd329c8c9db2728fd407d67b938778a74909fa63",
+          "size": 1030961
+        },
+        "entry": {
+          "description": {
+            "en": "Selected coding conventions for the current change or review",
+            "zh": "\u4e3a\u5f53\u524d\u53d8\u66f4\u6216\u5ba1\u67e5\u9009\u62e9\u9002\u7528\u7684\u7f16\u7801\u7ea6\u5b9a"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.2"
+          },
+          "icon": "assets/codestack-dsh.png",
+          "name": "codestack",
+          "title": {
+            "en": "CodeStack",
+            "zh": "CodeStack"
+          }
+        },
+        "installer_format": "npm-tgz",
+        "package_content_hash": "5dba2be00c8a7ee1a8a8844c1dea3ff3064e44da5d1deb869c48aaa22977137c"
+      },
+      "zcode": {
+        "asset": {
+          "browser_download_url": "https://github.com/Zack-Zz/ai-code/releases/download/codestack%2Fv1.0.4/codestack-1.0.4-zcode-plugin.zip",
+          "id": 889139577,
+          "name": "codestack-1.0.4-zcode-plugin.zip",
+          "sha256": "372f7194546c671378d36f4d8b28d57ca9673ab2bb3d88687bf736070f4a6c73",
+          "size": 973542
+        },
+        "entry": {
+          "description": "CodeStack covers cross-language reuse, Rust and Java conventions, SQL/JPA/MyBatis access, and shared text resources for multilingual frontends.",
+          "displayName": "CodeStack",
+          "icon": "https://raw.githubusercontent.com/Zack-Zz/ai-code/27131993b1b1976244273f842a36e3a8fb7414a6/plugins/ai-code-stack-standards/assets/codestack.png",
+          "name": "codestack",
+          "version": "1.0.4"
+        },
+        "installer_format": "zip",
+        "package_content_hash": "c34105ab88c11c337326153e9fd6993f5ee24bab8d02acdd3c1043e6d652eb68"
+      }
+    },
+    "mode": "stable",
+    "product_id": "codestack",
+    "readiness": {
+      "accepted_hosts": [],
+      "limitations": [
+        "This is a local release bundle; no installation, upload, marketplace submission or Git change was performed.",
+        "Host evidence is a source-bound factual record, not user authorization or marketplace acceptance.",
+        "A previous bundle is caller-supplied trusted history with local integrity checks, not proof of a published release.",
+        "Raw host-session artifacts remain local; this bundle contains only their bindings and hashes.",
+        "Real host acceptance is unverified for: antigravity, claude, codex, dsh, zcode"
+      ],
+      "package_content_hashes": {
+        "antigravity": "f7fd8f461d6bae79a9094a03a0a222f133d9bdc85f4e12bec388ec54741e25ab",
+        "claude": "115fbd4ca57381f4d5ebdb9f41c1cd8675166887e6d4b6dfed3dc76480e506ab",
+        "codex": "0800aa66e18dbce320b257c0af2f2569740ac85fb4a679ab69648788351d4561",
+        "dsh": "5dba2be00c8a7ee1a8a8844c1dea3ff3064e44da5d1deb869c48aaa22977137c",
+        "zcode": "c34105ab88c11c337326153e9fd6993f5ee24bab8d02acdd3c1043e6d652eb68"
+      },
+      "pending_acceptance": [
+        "antigravity",
+        "claude",
+        "codex",
+        "dsh",
+        "zcode"
+      ],
+      "publication_ready": true
+    },
+    "release_id": 484383465,
+    "release_published_at": "2026-12-16T06:59:08Z",
+    "release_url": "https://github.com/Zack-Zz/ai-code/releases/tag/codestack%2Fv1.0.4",
+    "repository": "https://github.com/Zack-Zz/ai-code",
+    "schema_version": 4,
+    "source_revision": "c1e8f59bbb47cdb95e0c04ac762f9b55c29a6811",
+    "source_tree_hash": "fcfbefeb05b110ba9567c450a3120f2a46c650eac1a6cb643175388854bcb577",
+    "tag": "codestack/v1.0.4",
+    "version": "1.0.4"
+  },
+  "schema_version": 1
+}

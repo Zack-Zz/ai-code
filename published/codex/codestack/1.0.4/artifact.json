@@ -1,0 +1,69 @@
+{
+  "content_hash": "0800aa66e18dbce320b257c0af2f2569740ac85fb4a679ab69648788351d4561",
+  "files": [
+    [
+      "LICENSE",
+      "9dd7243a184fe5bf71f8ab9589d4ee5b39eca61babbc9cab86fb3409d9e345e1"
+    ],
+    [
+      "README.md",
+      "9df38ee7c9e710baa2db19bd5a3971ed55e1cbcb61204c24e5143623cb95b541"
+    ],
+    [
+      "README_CN.md",
+      "b2949e20aaf3f7aa5808ec4af78a18ca89824ad0a25596d45e19e80865f639cd"
+    ],
+    [
+      "assets/codestack.png",
+      "620d80de95511cb2efb62334349aa9f9e5b59eba24aa3ce45b90104cdb37c694"
+    ],
+    [
+      "plugin.json",
+      "8256c62ead93f8b7c25b4ca6f34770640dbc40c79c33b312d28049730af8b1ab"
+    ],
+    [
+      "skills/code-standards/SKILL.md",
+      "1bdb161e8e4d6d35966e42c18460f570524c4f50da3395a852f800a74333cfb2"
+    ],
+    [
+      "skills/code-standards/agents/openai.yaml",
+      "06a1cad26a9b06881297faedd9cff324b17731ed234b1a608e2596008d407473"
+    ],
+    [
+      "skills/code-standards/references/data-access.md",
+      "7a2f03e90fbbf80ee147ca10c90947849322f0fda451e86092e688cd7866bafe"
+    ],
+    [
+      "skills/code-standards/references/frontend.md",
+      "74d5d3e19c50edc1404e3a27f2cc2540e06b8b924595798f966aa4f4775a618e"
+    ],
+    [
+      "skills/code-standards/references/java-design.md",
+      "6a01729ab6e8b1fda61179e64237647fcfa6d80dae5df43d08df824d43d0fee6"
+    ],
+    [
+      "skills/code-standards/references/java.md",
+      "9c26931b6af97575515a1136536322ac6f0365300622171ff41eb14e09c444a6"
+    ],
+    [
+      "skills/code-standards/references/jpa.md",
+      "0afafd0858f5bfa37a63eea9fe0491bbd5bee798d18e2f1777c0411a49663d24"
+    ],
+    [
+      "skills/code-standards/references/mybatis.md",
+      "e0ba6f182bc2202e23a170b66e857f5abe6aed6d650bb14f8b1acb90eff7594b"
+    ],
+    [
+      "skills/code-standards/references/rust.md",
+      "780ad55d50cf4625f30f93b30c8ef4591ddea0945d9b314b9a35a0679f7a36c1"
+    ]
+  ],
+  "host": "codex",
+  "product_id": "codestack",
+  "profiles": [],
+  "schema_version": 1,
+  "source_revision": "c1e8f59bbb47cdb95e0c04ac762f9b55c29a6811",
+  "source_tree_hash": "fcfbefeb05b110ba9567c450a3120f2a46c650eac1a6cb643175388854bcb577",
+  "version": "1.0.4",
+  "working_tree_dirty": false
+}
