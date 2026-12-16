@@ -1,5 +1,19 @@
 {
   "plugins": {
+    "ai-agent-delegation": {
+      "git_revisions": {
+        "codex": "cc6fa18549efa266042be1548c14b8b204c0c66f"
+      },
+      "installers": {
+        "claude": "228d21f58c30d63c343d5555343b49c764c203dbd22e415ade09368f1e2a489c",
+        "codex": "7e433cde48d4cb776b9c1bb94758d06eceb0233cb23a3fc8b734a53679db3d27",
+        "zcode": "3f1c495f3e5565b7ace1ba53b45d6e00964a8bc8fe538c2db66f1ad880160675"
+      },
+      "release_id": 484380223,
+      "source_revision": "c1e8f59bbb47cdb95e0c04ac762f9b55c29a6811",
+      "source_tree_hash": "e52a163946aaee224c4a6c0af0128aa4f70b38f50862444e29367ef30fdcb2fa",
+      "version": "1.0.0"
+    },
     "codestack": {
       "git_revisions": {
         "antigravity": "5e91ffa70a57de070d2b3488f3ef246ef14a36e6",

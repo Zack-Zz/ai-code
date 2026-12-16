@@ -1,0 +1,112 @@
+{
+  "channel": "stable",
+  "git_installs": {
+    "codex": {
+      "files": {
+        "published/codex/ai-agent-delegation/1.0.0/LICENSE": "9dd7243a184fe5bf71f8ab9589d4ee5b39eca61babbc9cab86fb3409d9e345e1",
+        "published/codex/ai-agent-delegation/1.0.0/README.md": "218ef93b77c3708e2bf0d227b2c73fcbb3bb6ebc235ff05b90e003e9d5ab92ef",
+        "published/codex/ai-agent-delegation/1.0.0/README_CN.md": "e25dfe12b42456d5c364ed845a3c26d2914f1f2c6478b1ba14bd7f0a6b6a8e4d",
+        "published/codex/ai-agent-delegation/1.0.0/artifact.json": "5256dadcbf389aa4937f1232dc2396547ea4bb4f3ed47d885bc74d9f97cc262f",
+        "published/codex/ai-agent-delegation/1.0.0/assets/delegation.svg": "fd8736154bc1d3cc929e70676ed146ba0fbcd5a51582bf8c06acb5b1c2b7b663",
+        "published/codex/ai-agent-delegation/1.0.0/docs/host-evaluation.md": "af506ef5d2ff4e595eb4321573dcac58699975208042b0e0a3a0a8d1f1fc9d02",
+        "published/codex/ai-agent-delegation/1.0.0/docs/support-matrix.md": "1ce6e52161ba8dfa52797286bba2fe216dee7a210c37a2ea8675203a9eeadf30",
+        "published/codex/ai-agent-delegation/1.0.0/plugin.json": "9540d1a08cd911d94fed58b4ee8e3090970ed190c5311b3ca6f16703a8bb9c4b",
+        "published/codex/ai-agent-delegation/1.0.0/skills/agent-delegation/SKILL.md": "9dc5001fa584458ed1c05649ddf5e7eed8114bf2d1429a35b6f67f72008d4d0d",
+        "published/codex/ai-agent-delegation/1.0.0/skills/agent-delegation/agents/openai.yaml": "9ee5f103d88d1ec72a16756ad403459b56b971f461e6c21ec85d7c234aab3bd9",
+        "published/codex/ai-agent-delegation/1.0.0/skills/agent-delegation/references/bridge-client.md": "bdd3ed4f78a393415e7ea7dc80ae7c197ccb963405ceb64ea8e574b708f6b28b",
+        "published/codex/ai-agent-delegation/1.0.0/skills/agent-delegation/references/desktop-coordination.md": "620fd4ca008918943930a88994dc39e86bcd2d9b730f5519ef6a0cc2e656e7f8",
+        "published/codex/ai-agent-delegation/1.0.0/skills/agent-delegation/references/desktop-coordination.zh-CN.md": "5b85913b4ed08038b94bc8701d40b74c37fa74a4b06ba59aa2a21799f79f5f96",
+        "published/codex/ai-agent-delegation/1.0.0/skills/agent-delegation/references/engine-compatibility.md": "055d49b3d4550281acf3bc952084513c757e5cd796a60bffe7a7103f26f16b30",
+        "published/codex/ai-agent-delegation/1.0.0/skills/agent-delegation/references/handoff-contract.md": "5febbbb3e5c033679292860d30368aa9dd377f877b3b7822fbc5fc40e3a4e1af",
+        "published/codex/ai-agent-delegation/1.0.0/tools/bridge_client.py": "5ee5b57c78cd57bc6b8878dddb46a34b10951bb749697d5822c91f9c91b3811c"
+      },
+      "revision": "cc6fa18549efa266042be1548c14b8b204c0c66f"
+    }
+  },
+  "hosts": {
+    "claude": {
+      "asset": {
+        "browser_download_url": "https://github.com/Zack-Zz/ai-code/releases/download/ai-agent-delegation%2Fv1.0.0/ai-agent-delegation-1.0.0-claude-plugin.zip",
+        "id": 889127946,
+        "name": "ai-agent-delegation-1.0.0-claude-plugin.zip",
+        "sha256": "228d21f58c30d63c343d5555343b49c764c203dbd22e415ade09368f1e2a489c",
+        "size": 38142
+      },
+      "entry": {
+        "description": "Explicit user-directed handoff to an independent Claude Code, ZCode or Codex session through external Agent Bridge",
+        "name": "ai-agent-delegation",
+        "version": "1.0.0"
+      },
+      "installer_format": "zip",
+      "package_content_hash": "d0594fe14ff8bf6dc90a01224a61a96e5ef90b30a6a4403b74b34ff8a9e70917"
+    },
+    "codex": {
+      "asset": {
+        "browser_download_url": "https://github.com/Zack-Zz/ai-code/releases/download/ai-agent-delegation%2Fv1.0.0/ai-agent-delegation-1.0.0-codex-plugin.zip",
+        "id": 889127948,
+        "name": "ai-agent-delegation-1.0.0-codex-plugin.zip",
+        "sha256": "7e433cde48d4cb776b9c1bb94758d06eceb0233cb23a3fc8b734a53679db3d27",
+        "size": 39102
+      },
+      "entry": {
+        "category": "developer-tools",
+        "name": "ai-agent-delegation",
+        "policy": {
+          "authentication": "ON_INSTALL",
+          "installation": "AVAILABLE"
+        },
+        "version": "1.0.0"
+      },
+      "installer_format": "zip",
+      "package_content_hash": "1efd0f3014466e111cc3a1cf58e0e6781ee7f6efaf76a0fe7a6c83af8618ff2e"
+    },
+    "zcode": {
+      "asset": {
+        "browser_download_url": "https://github.com/Zack-Zz/ai-code/releases/download/ai-agent-delegation%2Fv1.0.0/ai-agent-delegation-1.0.0-zcode-plugin.zip",
+        "id": 889128010,
+        "name": "ai-agent-delegation-1.0.0-zcode-plugin.zip",
+        "sha256": "3f1c495f3e5565b7ace1ba53b45d6e00964a8bc8fe538c2db66f1ad880160675",
+        "size": 38072
+      },
+      "entry": {
+        "description": "Explicit user-directed handoff to an independent Claude Code, ZCode or Codex session through external Agent Bridge",
+        "name": "ai-agent-delegation",
+        "version": "1.0.0"
+      },
+      "installer_format": "zip",
+      "package_content_hash": "d9b76223e16a622eadab5c7c5ba7da15212d64c6f21d60821efaa80e514fab42"
+    }
+  },
+  "mode": "stable",
+  "product_id": "ai-agent-delegation",
+  "readiness": {
+    "accepted_hosts": [],
+    "limitations": [
+      "This is a local release bundle; no installation, upload, marketplace submission or Git change was performed.",
+      "Host evidence is a source-bound factual record, not user authorization or marketplace acceptance.",
+      "A previous bundle is caller-supplied trusted history with local integrity checks, not proof of a published release.",
+      "Raw host-session artifacts remain local; this bundle contains only their bindings and hashes.",
+      "Real host acceptance is unverified for: claude, codex, zcode"
+    ],
+    "package_content_hashes": {
+      "claude": "d0594fe14ff8bf6dc90a01224a61a96e5ef90b30a6a4403b74b34ff8a9e70917",
+      "codex": "1efd0f3014466e111cc3a1cf58e0e6781ee7f6efaf76a0fe7a6c83af8618ff2e",
+      "zcode": "d9b76223e16a622eadab5c7c5ba7da15212d64c6f21d60821efaa80e514fab42"
+    },
+    "pending_acceptance": [
+      "claude",
+      "codex",
+      "zcode"
+    ],
+    "publication_ready": true
+  },
+  "release_id": 484380223,
+  "release_published_at": "2026-12-16T06:55:12Z",
+  "release_url": "https://github.com/Zack-Zz/ai-code/releases/tag/ai-agent-delegation%2Fv1.0.0",
+  "repository": "https://github.com/Zack-Zz/ai-code",
+  "schema_version": 3,
+  "source_revision": "c1e8f59bbb47cdb95e0c04ac762f9b55c29a6811",
+  "source_tree_hash": "e52a163946aaee224c4a6c0af0128aa4f70b38f50862444e29367ef30fdcb2fa",
+  "tag": "ai-agent-delegation/v1.0.0",
+  "version": "1.0.0"
+}

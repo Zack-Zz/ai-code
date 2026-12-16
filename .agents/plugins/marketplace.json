@@ -3,6 +3,21 @@
   "plugins": [
     {
       "category": "developer-tools",
+      "name": "ai-agent-delegation",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./published/codex/ai-agent-delegation/1.0.0",
+        "sha": "cc6fa18549efa266042be1548c14b8b204c0c66f",
+        "source": "git-subdir",
+        "url": "https://github.com/Zack-Zz/ai-code.git"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "category": "developer-tools",
       "name": "codestack",
       "policy": {
         "authentication": "ON_INSTALL",

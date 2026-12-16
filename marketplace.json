@@ -2,6 +2,18 @@
   "name": "ai-code",
   "plugins": [
     {
+      "description": "Explicit user-directed handoff to an independent Claude Code, ZCode or Codex session through external Agent Bridge",
+      "name": "ai-agent-delegation",
+      "source": {
+        "path": "ai-agent-delegation",
+        "sha256": "3f1c495f3e5565b7ace1ba53b45d6e00964a8bc8fe538c2db66f1ad880160675",
+        "source": "url",
+        "type": "zip",
+        "url": "https://github.com/Zack-Zz/ai-code/releases/download/ai-agent-delegation%2Fv1.0.0/ai-agent-delegation-1.0.0-zcode-plugin.zip"
+      },
+      "version": "1.0.0"
+    },
+    {
       "description": "CodeStack covers shared implementation reuse across languages, Java writing, SQL/JPA/MyBatis access, and centralized copy resources for multilingual frontends.",
       "displayName": "CodeStack",
       "icon": "https://raw.githubusercontent.com/Zack-Zz/ai-code/27131993b1b1976244273f842a36e3a8fb7414a6/plugins/ai-code-stack-standards/assets/codestack.png",
