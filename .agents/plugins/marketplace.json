@@ -24,12 +24,12 @@
         "installation": "AVAILABLE"
       },
       "source": {
-        "path": "./published/codex/codestack/1.0.3",
-        "sha": "5e91ffa70a57de070d2b3488f3ef246ef14a36e6",
+        "path": "./published/codex/codestack/1.0.4",
+        "sha": "cca7e1cc76676f004ef78cb04505066fc61f0e47",
         "source": "git-subdir",
         "url": "https://github.com/Zack-Zz/ai-code.git"
       },
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "category": "developer-tools",

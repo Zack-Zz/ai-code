@@ -15,15 +15,15 @@
       "version": "1.0.0"
     },
     {
-      "description": "CodeStack covers shared implementation reuse across languages, Java writing, SQL/JPA/MyBatis access, and centralized copy resources for multilingual frontends.",
+      "description": "CodeStack covers cross-language reuse, Rust and Java conventions, SQL/JPA/MyBatis access, and shared text resources for multilingual frontends.",
       "displayName": "CodeStack",
       "name": "codestack",
       "source": {
-        "sha256": "535e6e6eee0ba982e7b9acfa49995d75646163d7eb5d86e243f77a0cee788cb1",
+        "sha256": "6c0b538852270a766023603746dc686f89c3224f344977535cbc6088af2a95bf",
         "source": "archive",
-        "url": "https://github.com/Zack-Zz/ai-code/releases/download/codestack%2Fv1.0.3/codestack-1.0.3-claude-plugin.zip"
+        "url": "https://github.com/Zack-Zz/ai-code/releases/download/codestack%2Fv1.0.4/codestack-1.0.4-claude-plugin.zip"
       },
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "description": "CodeVow \u2014 plan-first collaboration, TDD, evidence-driven debugging, review and verification",

@@ -1,10 +1,10 @@
 {
   "files": {
-    ".agents/plugins/marketplace.json": "89cfc6579f7df4268918565b314acd39c752cf2b3286ac041f9f9eb8c8da941e",
-    ".claude-plugin/marketplace.json": "c8340977e2b0d6255f1eb73b671565f1612b637b90c8f21d86a2d990bc621d45",
-    "marketplace.json": "50f549f2659ca51cd5f71c23a2c3089ec818d0112ff4c177841ca826ca523a78",
-    "published/dsh/index.json": "cba50d58194c404c08971afa669f1b7fbcb42f0d963e33434e2e0aeabe690e17"
+    ".agents/plugins/marketplace.json": "19e058286a692376cdfa1b5b048d295439382adfb657621c003722cd45df498a",
+    ".claude-plugin/marketplace.json": "d89d2ecfd77b691f12b9f6d45398b33b520b390c7cccb0af127bec2d1bd62042",
+    "marketplace.json": "0622e7f797ef5ebca7e20b2530b05befce911a9dbf1e07797765801bcfccac43",
+    "published/dsh/index.json": "8a95bcefb56515be07d1cf5e51fe6123b166095c716111daaf98489ff9e9ea77"
   },
-  "published_index_sha256": "43db20895ad942a149dd202f4e647388ca80f7a9fe772e5d34a3d00bfdfc97ce",
+  "published_index_sha256": "5774c9043862ad3281e44c54ba0be3e6c9012f7d166c953fee7fd479488a1e7c",
   "schema_version": 2
 }
