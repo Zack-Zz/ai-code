@@ -9,12 +9,12 @@
         "installation": "AVAILABLE"
       },
       "source": {
-        "path": "./published/codex/ai-agent-delegation/1.0.0",
-        "sha": "cc6fa18549efa266042be1548c14b8b204c0c66f",
+        "path": "./published/codex/ai-agent-delegation/1.0.1",
+        "sha": "2c97123b9fcc746177ed451ed53783808553c8f7",
         "source": "git-subdir",
         "url": "https://github.com/Zack-Zz/ai-code.git"
       },
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "category": "developer-tools",

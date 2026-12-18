@@ -6,12 +6,12 @@
       "name": "ai-agent-delegation",
       "source": {
         "path": "ai-agent-delegation",
-        "sha256": "3f1c495f3e5565b7ace1ba53b45d6e00964a8bc8fe538c2db66f1ad880160675",
+        "sha256": "a8931e1a4d33240bba8d84ebc4ce3014bdf61c2319be55329776afc8e70f45e1",
         "source": "url",
         "type": "zip",
-        "url": "https://github.com/Zack-Zz/ai-code/releases/download/ai-agent-delegation%2Fv1.0.0/ai-agent-delegation-1.0.0-zcode-plugin.zip"
+        "url": "https://github.com/Zack-Zz/ai-code/releases/download/ai-agent-delegation%2Fv1.0.1/ai-agent-delegation-1.0.1-zcode-plugin.zip"
       },
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "description": "CodeStack covers cross-language reuse, Rust and Java conventions, SQL/JPA/MyBatis access, and shared text resources for multilingual frontends.",

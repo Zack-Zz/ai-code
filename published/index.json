@@ -2,17 +2,17 @@
   "plugins": {
     "ai-agent-delegation": {
       "git_revisions": {
-        "codex": "cc6fa18549efa266042be1548c14b8b204c0c66f"
+        "codex": "2c97123b9fcc746177ed451ed53783808553c8f7"
       },
       "installers": {
-        "claude": "228d21f58c30d63c343d5555343b49c764c203dbd22e415ade09368f1e2a489c",
-        "codex": "7e433cde48d4cb776b9c1bb94758d06eceb0233cb23a3fc8b734a53679db3d27",
-        "zcode": "3f1c495f3e5565b7ace1ba53b45d6e00964a8bc8fe538c2db66f1ad880160675"
+        "claude": "1785d313b4474659f63ce8b6f253f534c3807fb513da9753053fab3748b8640f",
+        "codex": "af7afdc76da26c256d58d96acf7312dbbacac6ce6896bccba601a12ce4ee4f9a",
+        "zcode": "a8931e1a4d33240bba8d84ebc4ce3014bdf61c2319be55329776afc8e70f45e1"
       },
-      "release_id": 484380223,
-      "source_revision": "c1e8f59bbb47cdb95e0c04ac762f9b55c29a6811",
-      "source_tree_hash": "e52a163946aaee224c4a6c0af0128aa4f70b38f50862444e29367ef30fdcb2fa",
-      "version": "1.0.0"
+      "release_id": 487765648,
+      "source_revision": "e063e9857cc5b507621715ae4b67df7e535d3ec6",
+      "source_tree_hash": "8d70dedc04a1e3cd04cfa5b3a9eae8911de08b84039d20795db35f74461ea72f",
+      "version": "1.0.1"
     },
     "codestack": {
       "git_revisions": {
