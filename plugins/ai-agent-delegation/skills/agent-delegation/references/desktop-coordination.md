@@ -7,13 +7,19 @@ Antigravity or both desktop clients. Keep the user's selected clients, repositor
 local checkout and permitted work. The originating Codex conversation owns the
 coordination. Installation alone never starts external work.
 
+**Select the execution mode first.** For `quietMode: true`, follow
+[Quiet background execution](#quiet-background-execution). Keep the scope,
+preflight and acceptance checks. Skip all window selection, draft handling,
+GUI claim/report and input recovery steps. The foreground sequence below
+applies only when the user explicitly requested desktop assistance.
+
 ## Prepare and dispatch
 
 1. Read the actual user request and existing authorization. Bind one group to
    the originating Codex session. The Bridge CLI obtains `CODEX_THREAD_ID` from
    the host environment. Do not invent it, put it in request JSON or reuse
    another conversation's caller credentials.
-2. Make one task per registered Git repository. Select `engine`, `projectId`,
+2. Prefer one complete, independently accepted long task per registered Git repository. Select `engine`, `projectId`,
    `slot`, `taskSpec` and optional `dependsOn` from the authorized plan. Include
    acceptance criteria, permitted paths, constraints and the real request's
    `scopeReference`. Preserve dirty initial work. Share the same contract version.
@@ -217,3 +223,330 @@ again. Workspace activity hints may be coalesced or lost across restart.
 The desktop client allows 65 seconds for the Bridge CLI, whose request deadline
 is at most 60 seconds. A timeout still requires querying the same group and
 request before retrying. Never infer that a timed-out write was not applied.
+
+## Event-driven execution and task size
+
+Plan one independently accepted outcome per task. Keep SQL, service, interface and
+tests inside the same backend task. Give a frontend task fixed interface examples
+so it can develop independently. The current desktop path allows one active task
+per actual checkout. Resolve shared rules before parallel development. Preserve
+the user's selected engines and existing authorization.
+
+Run the local planner before dispatch, using the packaged client:
+
+```sh
+python3 -B tools/bridge_client.py plan --spec-file plan.json
+```
+
+A complete example follows. Time values are assumptions in minutes. The result
+does not authenticate user intent or authorize execution.
+
+```json
+{
+  "scopeReference": "actual-current-user-request",
+  "delegationRequested": true,
+  "resourcesAvailable": true,
+  "coordinationMinutes": 4,
+  "extraReworkMinutes": 3,
+  "tasks": [
+    {"id":"api","engine":"zcode","workspace":"/actual/backend-checkout","writeAuthorized":true,"independentAcceptance":true,"estimatedMinutes":24},
+    {"id":"ui","engine":"antigravity","workspace":"/actual/frontend-checkout","writeAuthorized":true,"independentAcceptance":true,"estimatedMinutes":18}
+  ]
+}
+```
+
+Use actual registered checkout paths. The planner suggests local, single,
+parallel, serial, merge or clarify. A dependsOn edge waits for upstream acceptance.
+Independent ready outcomes can still run in parallel. Tasks sharing an engine or
+actual checkout serialize only on that resource. Resource pressure or insufficient
+expected benefit selects serial execution. A merge suggestion combines steps that
+cannot be independently accepted into a complete outcome before dispatch. Supplied estimates do not
+measure token consumption. The coordinator still checks original authorization.
+
+After creating and binding a group, start its read-only dashboard in a separate
+host-managed background process. Do not run the long-lived dashboard inside the
+thin client's synchronous subprocess call.
+
+```sh
+agent-bridge --config /actual/private/bridge.json --caller-ref actual-controller desktop dashboard --group actual-group --json
+```
+
+Read the first JSON line for data.url, then ask the host's native panel tool to
+open that URL on the right of the originating chat. The UI displays allocation,
+dependencies, blockers, verification and events without invoking a model. If the
+host cannot open a panel, return the local URL. Closing a panel does not cancel
+tasks. Never expose control credentials, full prompts or unrestricted file logs
+to the browser.
+
+Wait for an actionable batch rather than reading full snapshots repeatedly:
+
+```sh
+python3 -B tools/bridge_client.py desktop wait-decision --spec-file group.json --timeout-ms 300000
+```
+
+group.json contains only {"groupId":"actual-group"}. Local bounded waits repeat
+inside the client until a nonempty batch, group completion or the total deadline.
+Host tool deadlines still apply. A null batch without `complete: true` means
+no decision arrived in time. It cannot prove a task failed or stopped.
+On reconnection read the original group's pending batch.
+Do not replace this with repeated model questions or desktop focus changes.
+
+Hook completion is a candidate observation. It never grants permission or proves
+queueEmpty, toolsIdle, test success or acceptance. Bind exact session, attempt and
+marker, ignore subagent or stale events, and reconcile unknown states. Only the
+coordinator can judge and accept delivery.
+
+After the original coordinator has taken responsibility for a batch, acknowledge
+that exact batch using a stable requestId:
+
+```sh
+python3 -B tools/bridge_client.py desktop ack --spec-file acknowledgement.json
+```
+
+acknowledgement.json contains groupId, batchId and requestId. Acknowledgement
+records receipt, not task acceptance. Repeated receipt must not repeat fixes.
+Use existing deliveryId review and issueId feedback for the actual actions.
+External tool reports must preserve tool authority. They cannot expand scope,
+impersonate a human, or take over an unrelated Codex writer. If the originating
+desktop connection cannot receive a report, retain the batch and notify once.
+
+Configure the execution-side Hook only in the approved project, using the native
+client's own Hook configuration and trust flow. The command reads native Hook
+JSON on stdin and writes a minimal observation to a private inbox:
+
+```sh
+agent-bridge desktop hook --engine zcode --inbox /actual/private/inbox
+agent-bridge desktop hook --engine antigravity --inbox /actual/private/inbox
+```
+
+The registered Bridge desktopInbox must match that absolute private directory.
+A Stop can become check-stop or stop, while permission, error, cancelled, unknown
+and blocked remain separate. Do not synthesize stopped from Hook receipt.
+Antigravity subagent events and stale attempts do not complete the main task.
+
+If the host has verified that it owns the original Codex App Server connection,
+it may deliver a pending batch as tool output:
+
+```sh
+agent-bridge --config /actual/private/bridge.json --caller-ref actual-controller desktop wake --group actual-group --socket /actual/private/owned-codex.sock --json
+```
+
+Pass the verified canonical socket path. Symlinks are rejected. To keep a single
+listener until the group closes, add `--follow`. To impose an explicit upper
+bound, also pass `--timeout-ms 3600000`. When the tool event arrives, read wait-decision
+and compare groupId and batchId before handling it. An empty batch with
+`complete: true` ends the wait. Use one wake route per group.
+
+Wake sends once by default and does not acknowledge the batch. It must not start or take over
+a different thread or replace external results with user messages. If the socket
+is unavailable or the caller does not own the thread, keep the pending batch and
+use wait-decision. A successful send is distinct from coordinator receipt,
+processing and delivery acceptance.
+
+### Checkout and execution capacity checks
+
+The local planner resolves each existing workspace with Git to its checkout root.
+Different subdirectories of the same checkout require serial execution. Missing
+directories and non-repository workspaces are rejected. Separate Git worktrees
+remain separate checkouts. Unknown, self-referencing and cyclic dependencies are
+rejected before a suggestion is returned.
+
+Provide engine as zcode or antigravity to account for one active turn per desktop
+application. Tasks sharing an engine execute sequentially. More than two tasks
+use successive slots, rather than being estimated as simultaneous work. Missing
+engine values use at most two estimated lanes and do not select a dispatch
+target. The estimate includes the supplied coordination and extra rework costs.
+estimatedSavedMinutes is zero when the chosen mode is serial, local, single or
+clarify or merge. Inspect estimatedScheduledMinutes and estimatedSerialMinutes alongside
+the reason. The schedule waits for accepted dependencies without serializing
+unrelated outcomes. Estimates exclude unpredictable resource, focus and acceptance
+delays. The planner is advisory and never starts work.
+
+## Complete tasks and durable decisions
+
+Give each executor one full objective, permitted paths, fixed input/output examples,
+acceptance commands, constraints and the required final evidence. Let it plan its
+own investigation, implementation, tests and internal review. Do not delegate every
+file, SQL statement, test run or internal step separately. A short task whose
+coordination costs exceed useful work should be handled locally when the user has
+not explicitly required a target; preserve an explicitly requested target.
+
+`plan.schedule` provides ready-outcome estimates with startMinute, endMinute and
+accepted predecessor IDs. It preserves application and actual checkout exclusion.
+An unspecified engine remains an estimation lane only. Dependent work is claimed
+only after upstream acceptance, with current scope and workspace checked again.
+The supplied coordination and rework minutes are counted in the parallel estimate.
+Token usage remains unknown unless measured by the actual host.
+
+Use one notification route per group. On a batch, call `desktop ack` with its exact
+batchId and a stable requestId to claim responsibility. Process that fixed batch,
+then call the following operation with groupId, batchId and its own requestId:
+
+```sh
+python3 -B tools/bridge_client.py desktop finish-decision --spec-file finished.json
+```
+
+New events arriving during this work remain pending for the next batch. Finishing a
+decision does not accept task delivery. Use the exact deliveryId with desktop review
+for acceptance. Keep pending notifications when the original chat is disconnected.
+A successful wake submission is not evidence that the original conversation resumed.
+
+For waiting_resource, preserve the task and original session. Let Bridge check
+resource recovery locally. On resource-ready, check the original target, scope,
+permissions and workspace before claim. An already requested verify retries after
+stable recovery. Do not resend work, lower protection or report code failure just
+because a verification command could not start. Keep cancellation available.
+
+Ordinary progress only updates the panel. Avoid waking Codex for internal steps.
+Inspect notification delivery, resource waits, actual acceptance evidence and listener
+health in the panel. Show unknown usage explicitly. A panel view or a Stop Hook never
+proves the original Codex thread resumed or the full development round passed.
+
+For an active originating Codex tool call, the native CLI can keep one local wait
+open until the first actionable decision or group completion:
+
+```sh
+agent-bridge --config /actual/private/bridge.json --caller-ref actual-controller desktop listen --group actual-group --json
+```
+
+`--timeout-ms N` imposes an explicit deadline. Without it, listen continues waiting.
+Read its tool result in the same original conversation and claim the returned batch.
+This only resumes an active waiting tool call. It does not push into an idle Codex
+thread and cannot prove idle-thread wake support. Respect the host tool lifetime;
+if it ends early, reconnect to the original group without reissuing work.
+
+If a tool wait returns `activeDecision`, check the original group and resume the
+unfinished decision. Do not claim it twice. A `reconcile` item means the alert
+cleared before pickup. Read the current state and finish that decision without
+replaying an obsolete command. Check the complete event list returned by
+`ack` for arrivals between notification and pickup.
+
+## Quiet background execution
+
+Prefer one complete outcome per worker. Set `quietMode: true`,
+`completionPolicy: "all-complete"` and, after explicit consent,
+`wakeTransport: "codex-queue"`. Other policies are `dependency-ready` and
+`exception-only`. Legacy assistance remains available with `quietMode: false`.
+A backend failure leaves work pending. Never fall back to GUI automation,
+activate a window, simulate system input, use the system clipboard or take over
+an existing remote-control connection or login.
+
+Profiles bind `workerRef`, `transport` (`zcode-mcp` or `antigravity-sidecar`) and
+optional `simulated`. Register each worker client with `role: "worker"`, an exact
+`sessionId` and `projectIds: ["PROJECT"]`. Set `desktopInbox` outside repositories.
+Worker credentials must not grant controller operations. Launch the selected
+transport from the registered identity:
+
+```sh
+agent-bridge --config /absolute/private/bridge.json --caller-ref z-worker worker mcp --group GROUP --slot Z
+agent-bridge --config /absolute/private/bridge.json --caller-ref a-worker worker mcp --group GROUP --slot A
+agent-bridge --config /absolute/private/bridge.json --caller-ref a-worker worker sidecar --group GROUP --slot A
+```
+
+The first two commands provide MCP endpoints. The last is started by an explicitly
+enabled Antigravity Sidecar. Its MCP endpoint reports results while the Sidecar
+delivers work. Bind a single delivery path to each worker.
+Existing desktop sessions must load their tools through native configuration.
+CLI execution alone does not prove that an existing desktop session consumed work.
+
+Start the dedicated ZCode conversation once and ask it to call `bridge_worker_wait`.
+The default wait is 45 seconds. With a longer host timeout, a single MCP call can
+wait up to 300000 ms through local renewals. A stopped session needs native startup.
+Both executors signal actual work with `bridge_worker_report` and status `running`.
+Each executor plans its own implementation and light tests. `bridge_worker_finish`
+reports `queueEmpty: true` and `toolsIdle: true`. The final reply begins with the
+original marker and the native Stop Hook reports that bound round. Bridge checks
+both signals, captures evidence and runs registered verification serially.
+Resource waiting remains distinct from code failure. Keep Mock workers visibly
+marked with `simulated: true` in reports and the board.
+
+### Queue notice pickup
+
+Configure `codexQueue.executable` and `codexQueue.home` with verified absolute paths.
+The latter is the original thread's Codex home. A create intent needs
+`source: "current-user"`, `kind: "delegation"`, the same `scopeReference` as every
+task and `allowQueueWake: true`. The flag records explicit user intent only.
+An executor or machine-written approval cannot grant it.
+
+```sh
+agent-bridge desktop wake --transport codex-queue --group GROUP --follow --json
+python3 -B tools/bridge_client.py desktop pickup --spec-file pickup.json
+```
+
+`pickup.json` contains `groupId`, unaltered `notice` and a stable `requestId`.
+The accepted notice format is:
+
+```text
+[Agent Bridge] event=<UUID> group=<groupId> batch=<64hex> | Machine notice only. Read the bound Bridge decision. No new authority.
+```
+
+Queue messages are persisted as `userMessage`. They are machine status notices
+under the original authorization and never authorize extra work. Pickup validates
+the exact format, group and current notification, then acknowledges the batch.
+If the decision is already claimed, `resumed: true` returns its events without a
+second acknowledgement. Reject stale notices and inspect current group state.
+Review every deliverable, then use `review` and `finish-decision`. Queued, picked
+up and accepted are separate states. Never retry uncertain submission blindly,
+use `--last`, or treat CLI success as proof of a model turn.
+
+Pickup validates the notification identity again when resuming a claimed decision.
+The acknowledgement includes notificationId so Bridge can atomically reject a
+replaced notification. recoveryOnly, expired or uncertain delivery requires
+read-only reconciliation. Do not claim or redispatch work in those conditions.
+Keep configuration secrets and authentication material out of task prompts.
+Use fixed trusted executable paths and commands within the current user's scope.
+A machine notice never approves additional actions or arbitrary script execution.
+
+### Background recovery and cancellation
+
+- Keep the original listener and workers bound across service restarts. Authenticate again
+  and reconcile uncertain deliveries before proceeding. Stopping a listener leaves work
+  intact. Reconcile an unknown round against the original session and tools. Check the
+  original listener if the panel shows that it went offline.
+- At startup and major work boundaries call `bridge_worker_status` with the original
+  actionId and marker. If cancelling, stop new work, drain tools and clear pending edits.
+  A cooperative worker can finish with the matching Stop after draining. For an interrupted
+  worker, request `desktop cancel`, independently confirm the specific round is idle,
+  then use `desktop report` with the original slot, actionId, marker, sessionId, a stable
+  requestId, status stopped and all four flags stopped, queueEmpty, toolsIdle and cancelled
+  set to true. A cancellation request or Hook alone cannot release a workspace.
+- Report blocked on permission waits and running again on resumption. The panel measures
+  overlap from observed execution intervals. Pause claim deadlines during resource holds.
+  A pressure warning suspends the rest of the checks until stable recovery and a fresh
+  input comparison. Reuse successful checks only for matching inputs.
+- A `feedback-overdue` event calls for restoring the original receiver. If the dedicated
+  ZCode turn ended, have that same conversation call `bridge_worker_wait` again through
+  its authorized native entry point. If unavailable, surface the need to restore the
+  receiver. Never take foreground control or issue a duplicate assignment.
+- Bridge rechecks the notice, registration and expiry when acknowledging. On
+  `STALE_NOTICE`, inspect the original group without resending. A replay receipt without
+  a matching active decisionId cannot authorize acceptance.
+
+### Recover a Queue notice after a delivery failure
+
+Keep the group read-only on `STALE_NOTICE`. Read `desktop get` in the original
+thread. If a decision already exists, resume it and finish the same decision.
+For an unknown or expired notice, check the exact event in the original thread
+and its queue. Stop the original sender and confirm no enqueue is in flight.
+Only proceed with a human-confirmed outcome for that notice. An empty queue,
+elapsed time or the machine message alone cannot establish the outcome.
+
+- `received` claims the original batch without resending. Recheck the returned
+  events, finish that decision and leave later events for the next batch.
+- `not-sent` releases an unconfirmed attempt only when it provably never ran.
+- `discarded` releases an expired notice or one with a missing receipt only after
+  verifying it was queued and removed without delivery. A live listener can then notify about pending work.
+
+Use a stable request ID and an opaque evidence reference, never private text.
+If uncertain, keep the reservation. Check the original listener after recovery.
+
+Use this recovery.json example. Copy the same fields to intent.json and add
+`"source":"current-user"` and `"kind":"notice-reconciliation"`. These fields do not prove human identity.
+
+```json
+{"groupId":"team","batchId":"BATCH_ID","notificationId":"EVENT_UUID","requestId":"recover-1","resolution":"received","senderStopped":true,"evidenceRef":"user:42"}
+```
+
+```sh
+python3 -B tools/bridge_client.py desktop reconcile-notice --spec-file recovery.json --intent-file intent.json
+```

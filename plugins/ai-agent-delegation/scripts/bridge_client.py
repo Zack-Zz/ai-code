@@ -3,6 +3,8 @@
 
 import argparse
 import json
+import math
+import re
 import os
 from pathlib import Path
 import stat
@@ -20,9 +22,140 @@ OPERATIONS = {
     "task.continue": ("task", "continue"), "task.cancel": ("task", "cancel"),
     "artifact.list": ("artifact", "list"), "artifact.read": ("artifact", "read"),
 }
-DESKTOP_VERBS = ("preflight", "create", "get", "watch", "claim", "report", "feedback", "cancel", "verify", "review")
-DESKTOP_WRITES = {"desktop." + verb for verb in ("create", "claim", "report", "feedback", "cancel", "verify", "review")}
+DESKTOP_VERBS = ("preflight", "create", "get", "watch", "claim", "report", "feedback", "cancel", "verify", "review", "wait-decision", "ack", "finish-decision", "reconcile-notice")
+DESKTOP_WRITES = {"desktop." + verb for verb in ("create", "claim", "report", "feedback", "cancel", "verify", "review", "ack", "finish-decision", "reconcile-notice")}
 WRITES = {"task.start", "task.continue", "task.cancel"} | DESKTOP_WRITES
+
+
+def _checkout_root(directory):
+    """Resolve subdirectories to the actual checkout, independently of Git environment overrides."""
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    try:
+        result = subprocess.run(["git", "-C", directory, "rev-parse", "--show-toplevel"],
+                                capture_output=True, text=True, encoding="utf-8", timeout=10,
+                                env=environment, check=False)
+        if result.returncode == 0 and result.stdout.strip():
+            return os.path.realpath(result.stdout.strip())
+    except (OSError, UnicodeError, subprocess.TimeoutExpired):
+        pass
+    raise ClientError("INVALID_PLAN", "workspace must resolve to an existing Git checkout")
+
+
+def assess_plan(plan):
+    """Compare bounded estimates. Results describe a plan and grant no execution permission."""
+    if not isinstance(plan, dict) or not isinstance(plan.get("tasks"), list) or not 1 <= len(plan["tasks"]) <= 16:
+        raise ClientError("INVALID_PLAN", "provide between one and sixteen tasks")
+    def number(value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 10080:
+            raise ClientError("INVALID_PLAN", "estimates must be finite minutes between zero and 10080")
+        return value
+    for key in ("delegationRequested", "resourcesAvailable"):
+        if key in plan and type(plan[key]) is not bool:
+            raise ClientError("INVALID_PLAN", "plan decisions must be booleans")
+    tasks = plan["tasks"]
+    minutes, workspaces, ids = [], [], []
+    for task in tasks:
+        if not isinstance(task, dict):
+            raise ClientError("INVALID_PLAN", "task must be an object")
+        for key in ("id", "workspace"):
+            if not isinstance(task.get(key), str) or not task[key].strip():
+                raise ClientError("INVALID_PLAN", "task id and workspace must be nonempty")
+        ids.append(task["id"])
+        workspaces.append(_checkout_root(task["workspace"]))
+        minutes.append(number(task.get("estimatedMinutes")))
+        for key in ("writeAuthorized", "independentAcceptance"):
+            if type(task.get(key)) is not bool:
+                raise ClientError("INVALID_PLAN", "explicit boolean task decisions are required")
+    if len(set(ids)) != len(ids):
+        raise ClientError("INVALID_PLAN", "task ids must be unique")
+    graph = {}
+    for task in tasks:
+        dependencies = task.get("dependsOn", [])
+        if not isinstance(dependencies, list) or any(not isinstance(item, str) or item not in ids or item == task["id"] for item in dependencies):
+            raise ClientError("INVALID_PLAN", "dependencies must name other registered tasks")
+        if len(set(dependencies)) != len(dependencies):
+            raise ClientError("INVALID_PLAN", "dependencies must be unique")
+        graph[task["id"]] = dependencies
+        if "engine" in task and task["engine"] not in ("zcode", "antigravity"):
+            raise ClientError("INVALID_PLAN", "desktop engine must be zcode or antigravity")
+    visited, active = set(), set()
+    def visit(task_id):
+        if task_id in active:
+            raise ClientError("INVALID_PLAN", "task dependencies contain a cycle")
+        if task_id in visited:
+            return
+        active.add(task_id)
+        for dependency in graph[task_id]:
+            visit(dependency)
+        active.remove(task_id)
+        visited.add(task_id)
+    for task_id in ids:
+        visit(task_id)
+    overhead = number(plan.get("coordinationMinutes", 0)) + number(plan.get("extraReworkMinutes", 0))
+    # Schedule only ready outcomes. Each application and actual checkout has one
+    # execution lane. This describes estimates, never dispatches or selects targets.
+    lanes = {"zcode": 0, "antigravity": 0}
+    checkout_available, finished, schedule = {}, {}, []
+    pending = list(range(len(tasks)))
+    while pending:
+        candidates = []
+        for index in pending:
+            task = tasks[index]
+            dependencies = graph[task["id"]]
+            if any(dependency not in finished for dependency in dependencies):
+                continue
+            ready = max((finished[dependency] for dependency in dependencies), default=0)
+            engines = [task["engine"]] if task.get("engine") else list(lanes)
+            for engine in engines:
+                start = max(ready, lanes[engine], checkout_available.get(workspaces[index], 0))
+                candidates.append((start, index, engine))
+        start, index, engine = min(candidates)
+        task = tasks[index]
+        end = start + minutes[index]
+        schedule.append({"id": task["id"], "engine": task.get("engine"),
+                         "startMinute": start, "endMinute": end,
+                         "afterAcceptanceOf": graph[task["id"]]})
+        finished[task["id"]] = end
+        lanes[engine] = end
+        checkout_available[workspaces[index]] = end
+        pending.remove(index)
+    scheduled = max(finished.values()) + overhead
+    serial = sum(minutes)
+    saving = serial - scheduled
+    mode, reason = "parallel", "ready independent outcomes exceed additional coordination cost"
+    if plan.get("delegationRequested") is not True:
+        mode, reason = "local", "no explicit external delegation request"
+    elif not isinstance(plan.get("scopeReference"), str) or not plan["scopeReference"].strip() or any(not t["writeAuthorized"] for t in tasks):
+        mode, reason = "clarify", "confirm the request reference and allowed workspaces"
+    elif any(not t["independentAcceptance"] for t in tasks):
+        mode, reason = "merge", "combine internal steps into one independently accepted outcome"
+    elif len(tasks) == 1:
+        mode, reason = "single", "one independently accepted deliverable"
+    elif plan.get("resourcesAvailable") is not True or saving <= 0:
+        mode, reason = "serial", "resources or expected benefit do not justify parallel execution"
+    if mode in ("serial", "single"):
+        position = 0
+        ordered = []
+        for item in schedule:
+            duration = item["endMinute"] - item["startMinute"]
+            ordered.append({**item, "startMinute": position, "endMinute": position + duration})
+            position += duration
+        schedule = ordered
+    if mode in ("local", "clarify", "merge"):
+        schedule = []
+    return {"mode": mode, "reason": reason,
+            "schedule": schedule,
+            "taskPolicy": "Delegate a complete outcome once; the executor plans its internal steps and tests.",
+            "estimatedSavedMinutes": saving if mode == "parallel" else 0,
+            "estimatedScheduledMinutes": scheduled if mode == "parallel" else serial,
+            "estimatedSerialMinutes": serial,
+            "coordinationAndReworkMinutes": overhead,
+            "authorizationVerified": False,
+            "limitations": ["Estimates are supplied assumptions, not measured token savings.",
+                "Schedule times exclude unpredictable desktop focus, resource waits and acceptance delays.",
+                "An unspecified engine is a capacity estimate only; choose the authorized target before dispatch.",
+                "The coordinator must verify original user intent, scope and task identities before dispatch."]}
+
 
 
 class ClientError(Exception):
@@ -177,6 +310,64 @@ class BridgeClient:
         return {"apiVersion": API_VERSION, "operation": "desktop.guard", "data": {
             "groupId": payload["groupId"], "slot": payload["slot"], "actionId": payload["actionId"], "canSend": True}}
 
+    def wait_decision(self, payload, *, timeout_ms=300000):
+        """Continue bounded local waits without emitting empty progress to the model."""
+        if type(timeout_ms) is not int or not 1 <= timeout_ms <= 3600000:
+            raise ClientError("INVALID_INPUT", "total wait must be between 1 and 3600000 ms")
+        if not isinstance(payload, dict) or set(payload) != {"groupId"}:
+            raise ClientError("INVALID_INPUT", "wait requires only groupId")
+        deadline = time.monotonic() + timeout_ms / 1000
+        while True:
+            remaining = max(0, int((deadline - time.monotonic()) * 1000))
+            response = self.desktop("wait-decision", {**payload, "waitMs": min(45000, remaining)})
+            if not isinstance(response.get("data"), dict) or "batch" not in response["data"]:
+                raise ClientError("INVALID_BRIDGE_RESPONSE", "decision response is missing its batch", exit_code=1)
+            batch = response["data"].get("batch")
+            if batch is not None:
+                if not isinstance(batch, dict) or not isinstance(batch.get("batchId"), str) or not batch["batchId"] or not isinstance(batch.get("events"), list) or not batch["events"] or any(not isinstance(e, dict) or not all(isinstance(e.get(k), str) and e[k] for k in ("slot", "kind", "at")) for e in batch["events"]):
+                    raise ClientError("INVALID_BRIDGE_RESPONSE", "malformed decision batch", exit_code=1)
+                return response
+            if response["data"].get("complete") is True or remaining <= 0 or time.monotonic() >= deadline:
+                return response
+            time.sleep(min(0.1, max(0, deadline - time.monotonic())))
+
+    def pickup(self, payload):
+        """Treat a machine notice as a lookup key, never as delegation authority."""
+        if not isinstance(payload, dict) or set(payload) != {"groupId", "notice", "requestId"}:
+            raise ClientError("INVALID_INPUT", "pickup requires groupId, notice and stable requestId")
+        group = _value(payload["groupId"], "groupId")
+        request = _value(payload["requestId"], "requestId")
+        notice = payload["notice"]
+        expression = r"\[Agent Bridge\] event=([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}) group=([A-Za-z0-9_.:-]{1,128}) batch=([a-f0-9]{64}) \| Machine notice only\. Read the bound Bridge decision\. No new authority\."
+        match = re.fullmatch(expression, notice) if isinstance(notice, str) else None
+        if not match or match[2] != group:
+            raise ClientError("INVALID_NOTICE", "machine notice does not match the bound group")
+        notification, _, batch = match.groups()
+        view = self.desktop("get", {"groupId": group})["data"]
+        if view.get("recoveryOnly") is True:
+            raise ClientError("STALE_NOTICE", "registration changed; inspect the original state before continuing")
+        co = view.get("coordination", {})
+        if not isinstance(co, dict) or co.get("transport") != "codex-queue":
+            raise ClientError("STALE_NOTICE", "original group is not waiting on this transport")
+        if co.get("status") == "claimed" and co.get("decisionId") == batch and co.get("notificationId") == notification:
+            return {"apiVersion": API_VERSION, "operation": "desktop.pickup", "data": {
+                "groupId": group, "batchId": batch, "resumed": True, "events": co.get("events", [])}}
+        if co.get("notificationId") != notification or co.get("batchId") != batch or co.get("status") not in ("queued", "dispatching"):
+            raise ClientError("STALE_NOTICE", "notification changed or was already handled")
+        try:
+            receipt = self.desktop("ack", {"groupId": group, "batchId": batch,
+                                           "notificationId": notification, "requestId": request})
+        except ClientError as exc:
+            if exc.code not in ("CONFIG_MISMATCH", "STALE_NOTICE", "STATE_CONFLICT"):
+                raise
+            raise ClientError("STALE_NOTICE", "pickup changed during acknowledgement; recheck the original group",
+                              exit_code=exc.exit_code, execution_disposition=exc.execution_disposition) from None
+        data = receipt["data"]
+        if data.get("batchId") != batch or data.get("decisionId") != batch:
+            raise ClientError("INVALID_TASK_BINDING", "receipt does not match the original decision",
+                              exit_code=1, execution_disposition="unknown")
+        return receipt
+
     def desktop(self, verb, payload, *, intent=None):
         """Consume the host-assisted desktop extension without owning UI or task state."""
         if verb not in DESKTOP_VERBS:
@@ -184,13 +375,34 @@ class BridgeClient:
         if not isinstance(payload, dict) or "coordinatorSessionId" in payload:
             raise ClientError("INVALID_INPUT", "desktop input must omit host-owned session identity")
         _value(payload.get("groupId"), "groupId")
+        if "quietMode" in payload and type(payload["quietMode"]) is not bool:
+            raise ClientError("INVALID_INPUT", "quietMode must be boolean")
+        if "completionPolicy" in payload and payload["completionPolicy"] not in ("all-complete", "dependency-ready", "exception-only"):
+            raise ClientError("INVALID_INPUT", "invalid completion policy")
+        if "wakeTransport" in payload and payload["wakeTransport"] not in ("codex-queue", "app-server", "host"):
+            raise ClientError("INVALID_INPUT", "invalid wake transport")
         operation = "desktop." + verb
         request_id = payload.get("requestId")
         if operation in DESKTOP_WRITES:
             _value(request_id, "requestId")
+        if verb == "reconcile-notice":
+            keys = {"groupId", "batchId", "notificationId", "requestId", "evidenceRef"}
+            if (set(payload) != keys | {"resolution", "senderStopped"} or
+                    payload.get("senderStopped") is not True or
+                    payload.get("resolution") not in ("received", "not-sent", "discarded") or
+                    any(not isinstance(payload[k], str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", payload[k])
+                        for k in keys)):
+                raise ClientError("INVALID_INPUT", "expected a verified outcome for one exact notice")
+            if (not isinstance(intent, dict) or intent.get("source") != "current-user" or
+                    intent.get("kind") != "notice-reconciliation" or intent.get("senderStopped") is not True or
+                    any(intent.get(k) != v for k, v in payload.items())):
+                raise ClientError("RECONCILIATION_INTENT_REQUIRED",
+                                  "verify the current user's decision for this notice and outcome")
         if verb == "create":
             if not isinstance(intent, dict) or intent.get("source") != "current-user" or intent.get("kind") != "delegation":
                 raise ClientError("NO_DELEGATION_INTENT", "desktop create requires explicit current-user delegation")
+            if payload.get("wakeTransport") == "codex-queue" and intent.get("allowQueueWake") is not True:
+                raise ClientError("QUEUE_WAKE_INTENT_REQUIRED", "Codex queue machine notices require explicit current-user consent")
             reference = intent.get("scopeReference")
             tasks = payload.get("tasks")
             if not reference or not isinstance(tasks, list) or not tasks or any(
@@ -225,6 +437,13 @@ class BridgeClient:
         if not isinstance(response["data"], dict) or response["data"].get("groupId") != payload.get("groupId"):
             raise ClientError("INVALID_TASK_BINDING", "desktop response belongs to another group", exit_code=1,
                               execution_disposition="unknown" if operation in DESKTOP_WRITES else None)
+        if verb == "reconcile-notice":
+            data = response["data"]
+            if (any(data.get(k) != payload[k] for k in ("notificationId", "batchId", "resolution")) or
+                    (payload["resolution"] == "received" and data.get("decisionId") != payload["batchId"]) or
+                    (payload["resolution"] != "received" and "decisionId" in data)):
+                raise ClientError("INVALID_TASK_BINDING", "inspect the original notice and active decision",
+                                  exit_code=1, execution_disposition="unknown")
         return response
 
     @staticmethod
@@ -357,8 +576,10 @@ def main(argv=None):
     parser.add_argument("--caller-ref")
     parser.add_argument("--json", action="store_true", help="JSON is always emitted")
     groups = parser.add_subparsers(dest="group", required=True)
+    planning = groups.add_parser("plan")
+    planning.add_argument("--spec-file", required=True)
     engines = groups.add_parser("engine").add_subparsers(dest="verb", required=True)
-    parsers = [engines.add_parser("list")]
+    parsers = [planning, engines.add_parser("list")]
     preflight = groups.add_parser("preflight")
     task = groups.add_parser("task").add_subparsers(dest="verb", required=True)
     start = task.add_parser("start")
@@ -388,10 +609,12 @@ def main(argv=None):
             selected.add_argument("--wait-ms", type=int)
     parsers.append(task.add_parser("list"))
     desktop = groups.add_parser("desktop").add_subparsers(dest="verb", required=True)
-    for verb in (*DESKTOP_VERBS, "guard"):
+    for verb in (*DESKTOP_VERBS, "guard", "pickup"):
         selected = desktop.add_parser(verb)
         selected.add_argument("--spec-file", required=True)
-        if verb == "create":
+        if verb == "wait-decision":
+            selected.add_argument("--timeout-ms", type=int, default=300000)
+        if verb in ("create", "reconcile-notice"):
             selected.add_argument("--intent-file", required=True)
         parsers.append(selected)
     artifacts = groups.add_parser("artifact").add_subparsers(dest="verb", required=True)
@@ -406,15 +629,21 @@ def main(argv=None):
     for selected in parsers:
         selected.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    operation = "preflight" if args.group == "preflight" else f"{args.group}.{args.verb}"
+    operation = args.group if args.group in ("preflight", "plan") else f"{args.group}.{args.verb}"
     values = vars(args)
     consumer = BridgeClient(config=args.config, caller_ref=args.caller_ref)
     try:
-        if args.group == "desktop" and args.verb == "guard":
+        if args.group == "plan":
+            response = {"apiVersion": API_VERSION, "operation": "plan", "data": assess_plan(_read_json(args.spec_file))}
+        elif args.group == "desktop" and args.verb == "wait-decision":
+            response = consumer.wait_decision(_read_json(args.spec_file), timeout_ms=args.timeout_ms)
+        elif args.group == "desktop" and args.verb == "pickup":
+            response = consumer.pickup(_read_json(args.spec_file))
+        elif args.group == "desktop" and args.verb == "guard":
             response = consumer.guard(_read_json(args.spec_file))
         elif args.group == "desktop":
             response = consumer.desktop(args.verb, _read_json(args.spec_file),
-                                        intent=_read_json(args.intent_file) if args.verb == "create" else None)
+                                        intent=_read_json(args.intent_file) if args.verb in ("create", "reconcile-notice") else None)
         elif operation == "task.start":
             result = consumer.dispatch(_read_json(args.spec_file), _read_json(args.intent_file), target_engine=args.engine,
                                        caller_engine=args.caller_engine, project=args.project, request_id=args.request_id,

@@ -16,6 +16,6 @@
     {"source": "skills/agent-delegation/references", "target": "skills/agent-delegation/references", "include": ["handoff-contract.md", "engine-compatibility.md", "bridge-client.md", "desktop-coordination.md", "desktop-coordination.zh-CN.md"]},
     {"source": "scripts/bridge_client.py", "target": "tools/bridge_client.py", "include": []},
     {"source": "docs", "target": "docs", "include": ["support-matrix.md", "host-evaluation.md"]},
-    {"source": "assets/delegation.svg", "target": "assets/delegation.svg", "include": []}
+    {"source": "assets/delegation.png", "target": "assets/delegation.png", "include": []}
   ]
 }

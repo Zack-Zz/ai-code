@@ -12,7 +12,7 @@ PLUGIN = Path(__file__).resolve().parents[1]
 REPO = PLUGIN.parents[1]
 sys.path.insert(0, str(REPO / "tooling"))
 from plugin_tools.registry import load_product
-from plugin_tools.rendering import package_files
+from plugin_tools.rendering import manifest_path, package_files
 from plugin_tools.release.metadata import capture_release, validate_listing
 
 
@@ -30,6 +30,15 @@ class PluginContractTests(unittest.TestCase):
                 for phrase in ("desktop guard", "workspace-activity", "appliedIssueId", "notSent"):
                     self.assertIn(phrase, guide)
 
+    def test_long_running_host_listens_and_recovers_without_replaying_actions(self):
+        entry = (PLUGIN / 'skills/agent-delegation/SKILL.md').read_text()
+        for phrase in ('desktop listen', 'activeDecision', 'reconcile', 'finish-decision'):
+            self.assertIn(phrase, entry)
+        for suffix in ('', '.zh-CN'):
+            guide = (PLUGIN / f'skills/agent-delegation/references/desktop-coordination{suffix}.md').read_text()
+            for phrase in ('activeDecision', 'reconcile', 'finish-decision'):
+                self.assertIn(phrase, guide)
+
     def test_task_spec_example_matches_frozen_consumer_fields(self):
         text = (PLUGIN / "skills/agent-delegation/references/handoff-contract.md").read_text()
         examples = re.findall(r"```json\n(.*?)\n```", text, re.S)
@@ -41,9 +50,14 @@ class PluginContractTests(unittest.TestCase):
         spec = load_product(PLUGIN)
         self.assertEqual(["claude", "codex", "zcode"], spec.hosts)
         self.assertEqual(["agent-delegation"], spec.all_skills)
-        packages = [package_files(spec, host) for host in spec.hosts]
-        for target in ("skills/agent-delegation/SKILL.md", "tools/bridge_client.py"):
-            self.assertEqual(1, len({files[target] for files in packages}))
+        packages = {host: package_files(spec, host) for host in spec.hosts}
+        manifest = json.loads(packages["codex"][manifest_path("codex")])
+        interface = manifest["extensions"]["com.openai"]["interface"]
+        icon = "assets/delegation.png"
+        for field in ("logo", "composerIcon"):
+            self.assertEqual(f"./{icon}", interface[field])
+        for target in ("skills/agent-delegation/SKILL.md", "tools/bridge_client.py", icon):
+            self.assertEqual(1, len({files[target] for files in packages.values()}))
         validate_listing(spec)
         capture = capture_release(spec)
         self.assertEqual({"claude", "codex", "zcode"}, set(capture.pending))
