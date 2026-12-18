@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-> 当前正式版：CodeVow `codevow` 1.0.8、CodeStack `codestack` 1.0.1。
+> CodeVow、CodeStack 和 Agent Delegation 均可从 `ai-code` 市场安装。
 > 旧插件 ID 已退役。[已发布记录](published/index.json)是可安装版本的权威来源，
 > 已发行快照保持不可变。已有用户的重新安装步骤见
 > [身份迁移](docs/migrations/2026-10-27-plugin-identities.zh-CN.md)。
@@ -37,7 +37,7 @@ ai-code 是一个 AI 编码插件项目，帮助你在 Claude Code、Codex、ZCo
 正式可用版本以仓库当前的[发行记录](published/index.json)和各宿主市场清单为准。
 **CodeVow**（`codevow`）与 **CodeStack**（`codestack`）
 共享同一个市场，分别安装、分别发布。选择插件前先在宿主中刷新市场。
-Agent Delegation 当前只有源码，尚未进入正式市场。
+**Agent Delegation**（`ai-agent-delegation`）可在 Codex、Claude Code 和 ZCode 中从同一市场安装。
 
 按宿主选择桌面端或 CLI 安装步骤：
 

@@ -12,9 +12,9 @@
 可安装插件以市场列表为准。
 
 需 Python 3、Node.js 22.16 以上版本和单独配置的 `agent-bridge/v1` CLI。
-从 [Agent Bridge 1.0.0](https://github.com/Zack-Zz/ai-mcp/releases/tag/agent-bridge/v1.0.0) 下载
+从 [Agent Bridge 1.0.1](https://github.com/Zack-Zz/ai-mcp/releases/tag/agent-bridge/v1.0.1) 下载
 安装包和 `SHA256SUMS`。核对摘要后在下载目录运行
-`npm install --global ./ai-mcp-agent-bridge-1.0.0.tgz`，再用
+`npm install --global ./ai-mcp-agent-bridge-1.0.1.tgz`，再用
 `agent-bridge --help` 确认命令可用。目标编码工具另行安装并完成登录。
 按 [Bridge 入门与配置](https://github.com/Zack-Zz/ai-mcp/blob/main/packages/agent-bridge/README.md#构建与受控配置)
 登记项目、工具和发起会话。
@@ -58,7 +58,12 @@
 并说明仓库、允许修改范围和约束。Codex 核对项目和专用会话，向原会话反馈问题。
 你正在输入、焦点改变或存在无关草稿时会让路。原授权内的日常跟进不反复确认。
 
-此辅助模式要求 Bridge 支持 desktop 操作、已有 desktopProfiles 登记和绑定发起
+使用后台模式时，为每个项目登记专用执行端，给每端分配一个完整任务和验收条件。
+可在只读看板中查看两端进度。经明确授权，Codex Queue 可以在两端都已就绪或需要
+协助时通知已加载的原线程。投递结果不明时，先在原线程核对。详见
+[后台配置](https://github.com/Zack-Zz/ai-mcp/blob/agent-bridge/v1.0.1/packages/agent-bridge/README.md#后台执行与-codex-queue)。
+
+桌面界面辅助模式要求 Bridge 支持 desktop 操作、已有 desktopProfiles 登记和绑定发起
 Codex 会话的 controller。Codex 提供电脑操作能力，Bridge 记录状态并统一执行
 登记验证。未知发送先对账。原生桌面控制和真实宿主行为仍需单独验收。
 

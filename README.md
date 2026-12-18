@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-> Current stable releases: CodeVow `codevow` 1.0.8 and CodeStack `codestack` 1.0.1.
+> Find CodeVow, CodeStack and Agent Delegation in the `ai-code` marketplace.
 > The old plugin IDs are retired. The [published record](published/index.json)
 > is authoritative; released snapshots remain immutable. Existing users can follow
 > the [identity migration](docs/migrations/2026-10-27-plugin-identities.md).
@@ -41,7 +41,7 @@ assistant from GitHub Releases. The marketplace name is `ai-code`, from
 stable availability and versions. **CodeVow** (`codevow`) and **CodeStack**
 (`codestack`) share this marketplace and are installed and released
 independently. Refresh the marketplace in your host before selecting a plugin.
-Agent Delegation currently has source only and has not entered the stable marketplace.
+**Agent Delegation** (`ai-agent-delegation`) is available in the same marketplace for Codex, Claude Code and ZCode.
 
 Choose the desktop or CLI instructions for your host:
 

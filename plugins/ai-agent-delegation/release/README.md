@@ -13,9 +13,9 @@ Follow the [installation guide](https://github.com/Zack-Zz/ai-code/blob/main/doc
 plugin in your host. Available plugins are listed in the marketplace.
 
 Install Python 3 and configure the `agent-bridge/v1` CLI separately.
-Download [Agent Bridge 1.0.0](https://github.com/Zack-Zz/ai-mcp/releases/tag/agent-bridge/v1.0.0) and
+Download [Agent Bridge 1.0.1](https://github.com/Zack-Zz/ai-mcp/releases/tag/agent-bridge/v1.0.1) and
 verify the tarball against `SHA256SUMS`. With Node.js 22.16 or later,
-run `npm install --global ./ai-mcp-agent-bridge-1.0.0.tgz` from the download directory,
+run `npm install --global ./ai-mcp-agent-bridge-1.0.1.tgz` from the download directory,
 then check `agent-bridge --help`.
 Install and sign in to the target coding tools separately.
 Follow [Bridge setup and configuration](https://github.com/Zack-Zz/ai-mcp/blob/main/packages/agent-bridge/README.md#构建与受控配置)
@@ -66,7 +66,14 @@ uses dedicated sessions, tracks progress and sends corrections back to the same
 session. It yields when you type, focus changes or an unrelated draft is present.
 Routine follow-up within your grant does not require repeated confirmation.
 
-This host-assisted extension requires the corresponding Bridge desktop commands,
+For background coordination, register a dedicated worker for each project.
+Give each worker one complete outcome and its acceptance criteria. Follow both
+assignments in the read-only dashboard. With explicit permission, Codex Queue
+can notify the original loaded thread when both results are ready or when a
+worker needs help. Check uncertain delivery in the original thread before taking
+further action. See [background setup](https://github.com/Zack-Zz/ai-mcp/blob/agent-bridge/v1.0.1/packages/agent-bridge/README.md#background-execution-and-codex-queue).
+
+The desktop UI mode requires the corresponding Bridge desktop commands,
 registered desktopProfiles and a controller bound to the originating Codex session.
 Codex supplies the computer tools. Bridge records actions and results, schedules
 registered verification commands and retains unknown actions for reconciliation.

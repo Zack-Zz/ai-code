@@ -4,8 +4,8 @@
 
 CodeVow（`codevow`）和 CodeStack（`codestack`）已发布到
 共享的 **ai-code** 市场。实际可安装版本以[发行记录](../published/index.json)
-和宿主刷新后的列表为准。两个插件分别安装，可以只使用其中一个，也可以同时使用。
-[Agent Delegation](../plugins/ai-agent-delegation/README.zh-CN.md) 尚未发布。
+和宿主刷新后的列表为准。可按需分别安装各插件。
+[Agent Delegation](../plugins/ai-agent-delegation/README.zh-CN.md)（`ai-agent-delegation`）支持 Codex、Claude Code 和 ZCode。请按插件指南单独下载并安装 GitHub Release 中的 Agent Bridge。
 
 ## 选择你使用的应用
 
@@ -78,8 +78,8 @@ agy plugin list
    入口均可用；来源仍未显示时重启桌面应用。
 3. 在已安装插件管理中卸载仍存在的 `ai-code-workflow`、`ai-code-stack-standards`。
    即使当前市场不再列出旧 ID，也可以使用下文的 CLI 卸载命令。
-4. 分别打开 **CodeVow**、**CodeStack**，安装需要的插件并确认启用。
-5. 核对版本为 **1.0.8**、**1.0.1**，再开启新聊天。
+4. 从 **Agent Delegation**、**CodeVow** 和 **CodeStack** 中选择需要的插件，安装并启用。
+5. 对照发行记录核对已安装版本，再开启新聊天。
 
 ```sh
 codex plugin marketplace add Zack-Zz/ai-code --ref main
@@ -106,11 +106,12 @@ codex plugin remove ai-code-workflow@ai-code
 codex plugin remove ai-code-stack-standards@ai-code
 ```
 
-安装并检查两个正式插件：
+按需运行插件的安装命令，然后检查列表。
 
 ```sh
 codex plugin add codevow@ai-code
 codex plugin add codestack@ai-code
+codex plugin add ai-agent-delegation@ai-code
 codex plugin list --marketplace ai-code
 ```
 
@@ -132,7 +133,7 @@ codex plugin list --marketplace ai-code
    选择 **Plugins → Browse plugins**；启用、停用和卸载使用 **Manage plugins**。
 3. 若未列出 `ai-code`，执行下面的 CLI 注册命令，再重新打开插件浏览器；
    已有来源则刷新。确认两个替代入口可用后再移除旧安装。
-4. 在原安装范围卸载已安装的旧 ID。选择 **CodeVow**、**CodeStack**，
+4. 在原安装范围卸载已安装的旧 ID。从 **Agent Delegation**、**CodeVow** 和 **CodeStack** 中选择，
    按用户、项目或仅本地范围安装需要的插件。
 5. 检查已安装版本和启用状态，再开启新会话。
 
@@ -163,11 +164,12 @@ claude plugin uninstall ai-code-workflow@ai-code --scope user
 claude plugin uninstall ai-code-stack-standards@ai-code --scope user
 ```
 
-为当前用户安装两个插件并检查结果：
+为当前用户安装需要的插件并检查结果。
 
 ```sh
 claude plugin install codevow@ai-code --scope user
 claude plugin install codestack@ai-code --scope user
+claude plugin install ai-agent-delegation@ai-code --scope user
 claude plugin list
 ```
 
@@ -187,9 +189,8 @@ claude plugin list
    https://raw.githubusercontent.com/Zack-Zz/ai-code/refs/heads/main/marketplace.json
    ```
 
-3. 确认“个人”分段的 **ai-code** 市场中 **CodeVow 1.0.8**、**CodeStack 1.0.1**
-   可用，再到“管理已安装”卸载已安装的旧 ID。
-4. 安装 **CodeVow**、**CodeStack**，确认启用。
+3. 确认“个人”分段的 **ai-code** 市场中所需的插件可用，再到“管理已安装”卸载已安装的旧 ID。
+4. 按需安装 **Agent Delegation**、**CodeVow** 或 **CodeStack**，确认启用。
 5. 核对已安装版本，再开启新会话。
 
 使用完整 URL。仅添加仓库时，ZCode 可能选中 Claude 清单，其 `archive` 来源
@@ -216,13 +217,15 @@ node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins uninstall 
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins uninstall ai-code-stack-standards@ai-code
 ```
 
-安装、启用并检查两个插件：
+按需安装并启用插件，然后检查列表。
 
 ```sh
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins install codevow@ai-code
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins install codestack@ai-code
+node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins install ai-agent-delegation@ai-code
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins enable codevow@ai-code
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins enable codestack@ai-code
+node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins enable ai-agent-delegation@ai-code
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins list
 ```
 
@@ -406,7 +409,7 @@ Claude Code、Codex 和 ZCode 从插件的公开
 | CodeVow 可选 Python 工具 | Python 3.11+；可选文件暂存需要 POSIX 文件操作。Markdown 技能本身不需要 Python。 |
 | CodeStack | 不需要额外运行时，不依赖其他 ai-code 插件。 |
 
-账号和模型由各宿主管理。尚未发布的 Agent Delegation 另需 Python 3 和配置好的
+账号和模型由各宿主管理。Agent Delegation 另需 Python 3 和配置好的
 `agent-bridge/v1` CLI；[Bridge 配置](https://github.com/Zack-Zz/ai-mcp/blob/main/packages/agent-bridge/README.md#构建与受控配置)
 还要求其支持的平台及已认证的目标编码工具。
 
@@ -414,7 +417,7 @@ Claude Code、Codex 和 ZCode 从插件的公开
 
 - [CodeVow 使用和配置](../plugins/codevow/docs/usage.zh-CN.md)
 - [CodeStack 规范](../plugins/codestack/README.zh-CN.md)
-- [Agent Delegation 源码示例](../plugins/ai-agent-delegation/README.zh-CN.md)
+- [Agent Delegation 配置和使用](../plugins/ai-agent-delegation/README.zh-CN.md)
 
 ## 由外部仓库维护的产品
 

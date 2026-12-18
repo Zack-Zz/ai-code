@@ -5,8 +5,8 @@ English | [简体中文](installation.zh-CN.md)
 CodeVow (`codevow`) and CodeStack (`codestack`) are published
 in the shared **ai-code** marketplace. The [release index](../published/index.json)
 and each host's refreshed listing are authoritative for available versions.
-Each plugin is installed independently; you can use either or both.
-[Agent Delegation](../plugins/ai-agent-delegation/README.md) remains unpublished.
+Install each plugin independently.
+[Agent Delegation](../plugins/ai-agent-delegation/README.md) (`ai-agent-delegation`) is available for Codex, Claude Code and ZCode. Install Agent Bridge separately from the GitHub Release linked in the plugin guide.
 
 ## Choose your application
 
@@ -89,8 +89,8 @@ Reviewer agent or host-enforced Reviewer tool restrictions.
 3. In installed plugin controls, remove `ai-code-workflow` and
    `ai-code-stack-standards` if present. The CLI removal commands also work when
    those retired IDs are no longer offered by the current market.
-4. Open **CodeVow** and **CodeStack**, install each desired plugin and enable it.
-5. Confirm versions **1.0.8** and **1.0.1**, then start a new chat.
+4. Select **Agent Delegation**, **CodeVow** or **CodeStack** and enable the plugins you need.
+5. Check their versions against the release index, then start a new chat.
 
 ```sh
 codex plugin marketplace add Zack-Zz/ai-code --ref main
@@ -118,11 +118,12 @@ codex plugin remove ai-code-workflow@ai-code
 codex plugin remove ai-code-stack-standards@ai-code
 ```
 
-Install and check both published plugins:
+Run the add command for each plugin you want, then check the list.
 
 ```sh
 codex plugin add codevow@ai-code
 codex plugin add codestack@ai-code
+codex plugin add ai-agent-delegation@ai-code
 codex plugin list --marketplace ai-code
 ```
 
@@ -146,8 +147,8 @@ tab; they are not instructions for ordinary Claude chat or Cowork.
 3. If `ai-code` is not listed, register it with the CLI command below, then reopen
    the plugin browser. Otherwise refresh the existing source. Confirm both
    replacement entries are available before removing old installations.
-4. Remove installed previous IDs at their original scope. Select **CodeVow** and
-   **CodeStack**, choose user/project/local scope and install each desired plugin.
+4. Remove installed previous IDs at their original scope. Select **Agent Delegation**,
+   **CodeVow** or **CodeStack** and choose user, project or local scope.
 5. Check the installed versions and enabled state, then start a new session.
 
 ```sh
@@ -178,11 +179,12 @@ claude plugin uninstall ai-code-workflow@ai-code --scope user
 claude plugin uninstall ai-code-stack-standards@ai-code --scope user
 ```
 
-Install both plugins for the current user and inspect the result:
+Install the desired plugins for the current user and inspect the result.
 
 ```sh
 claude plugin install codevow@ai-code --scope user
 claude plugin install codestack@ai-code --scope user
+claude plugin install ai-agent-delegation@ai-code --scope user
 claude plugin list
 ```
 
@@ -203,9 +205,9 @@ See [installation and scope](https://code.claude.com/docs/en/discover-plugins).
    https://raw.githubusercontent.com/Zack-Zz/ai-code/refs/heads/main/marketplace.json
    ```
 
-3. Confirm **CodeVow 1.0.8** and **CodeStack 1.0.1** are available in the personal
+3. Confirm the plugins you want are available in the personal
    **ai-code** market, then remove installed previous IDs in **Manage installed**.
-4. Install **CodeVow** and **CodeStack** and confirm each is enabled.
+4. Install **Agent Delegation**, **CodeVow** or **CodeStack** and confirm each selected plugin is enabled.
 5. Check the installed versions, then start a new session.
 
 Use the full URL: adding only the repository can select the Claude manifest,
@@ -236,13 +238,15 @@ node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins uninstall 
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins uninstall ai-code-stack-standards@ai-code
 ```
 
-Install, enable and check both plugins:
+Choose the install and enable commands for your plugins, then check the list.
 
 ```sh
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins install codevow@ai-code
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins install codestack@ai-code
+node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins install ai-agent-delegation@ai-code
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins enable codevow@ai-code
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins enable codestack@ai-code
+node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins enable ai-agent-delegation@ai-code
 node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs plugins list
 ```
 
@@ -443,7 +447,7 @@ must not be used as a reason to delete project `.ai-workflow/` records.
 | CodeVow optional Python tools | Python 3.11+; optional file staging requires POSIX file operations. Markdown skills do not require Python. |
 | CodeStack | No additional runtime or dependency on another ai-code plugin. |
 
-Each host manages its account and model. The unpublished Agent Delegation plugin
+Each host manages its account and model. Agent Delegation
 additionally requires Python 3 and a configured `agent-bridge/v1` CLI;
 [Bridge setup](https://github.com/Zack-Zz/ai-mcp/blob/main/packages/agent-bridge/README.md#构建与受控配置)
 requires its own supported platform and authenticated target tools.
@@ -452,7 +456,7 @@ requires its own supported platform and authenticated target tools.
 
 - [CodeVow usage and configuration](../plugins/codevow/docs/usage.md)
 - [CodeStack conventions](../plugins/codestack/README.md)
-- [Agent Delegation source examples](../plugins/ai-agent-delegation/README.md)
+- [Agent Delegation setup and usage](../plugins/ai-agent-delegation/README.md)
 
 ## Products maintained in external repositories
 

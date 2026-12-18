@@ -4,6 +4,24 @@
 
 Stable releases use the [ai-code marketplace](https://github.com/Zack-Zz/ai-code).
 
+## 1.0.1
+
+### English
+
+- Give ZCode and Antigravity one independently testable outcome each. With registered background workers, both can work in parallel without taking over the keyboard or switching windows.
+- Follow assignments, resource waits and verification in the read-only dashboard. Hooks report progress, and the coordinator checks the original session and delivery before acceptance.
+- Opt in to Codex Queue to notify the original loaded thread when the group is ready for review. Interrupted deliveries stay available for reconciliation. Session reuse, cancellation and reconnection now preserve the original task binding.
+
+Install [Agent Bridge 1.0.1](https://github.com/Zack-Zz/ai-mcp/releases/tag/agent-bridge/v1.0.1) separately from GitHub Releases. Background workers require explicit project configuration. The end-to-end checks used simulated workers and an isolated Codex thread. Native desktop acceptance remains unverified.
+
+### 中文
+
+- 给 ZCode 和 Antigravity 各分配一个可以独立验收的完整任务。登记后台执行端后，两个会话可以并行工作，无需切换窗口或占用键盘。
+- 在只读看板中查看任务分配、资源等待和验证进度。Hook 回报状态，协调者核对原会话与交付结果后再验收。
+- 按需启用 Codex Queue，任务组准备好后通知已加载的原线程统一验收。投递中断后可核对恢复，连续复用会话、取消和重连时仍绑定原任务。
+
+请从 GitHub Release 单独安装 [Agent Bridge 1.0.1](https://github.com/Zack-Zz/ai-mcp/releases/tag/agent-bridge/v1.0.1)，并为项目配置后台执行端。端到端检查使用模拟执行端与隔离的 Codex 线程，真实桌面宿主验收仍待完成。
+
 ## 1.0.0
 
 ### English
